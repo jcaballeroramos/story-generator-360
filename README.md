@@ -19,8 +19,14 @@ in other browsers you can type your answers instead.
 
 API keys live in `.env.local` (gitignored) and are injected by the Vite
 proxy routes in [vite.config.js](vite.config.js) — they never reach the
-client bundle. A production deploy must replicate the three `/api/*` routes
+client bundle. A production deploy must replicate the `/api/*` routes
 as serverless functions.
+
+Stories are written by **Claude** (`/api/story`): with `ANTHROPIC_API_KEY`
+set it uses the Anthropic SDK (claude-opus-4-8, structured outputs);
+without it, the dev server shells out to your logged-in Claude Code CLI.
+If neither is available, the original 2017 grammar engine takes over, so
+the app always works offline.
 
 ## Structure
 
