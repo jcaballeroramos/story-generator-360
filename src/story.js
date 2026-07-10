@@ -53,8 +53,9 @@ function buildSearchTags(profile, selection) {
   ];
 }
 
+// onStatus receives a step key: 'analyze' | 'news' | 'media'
 export async function generateStory(transcript, onStatus = () => {}) {
-  onStatus('Analyzing your words…');
+  onStatus('analyze');
   const [profile, grammar] = await Promise.all([analyze(transcript), loadGrammar()]);
   if (profile.missing.length) return { missing: profile.missing };
 
@@ -72,7 +73,7 @@ export async function generateStory(transcript, onStatus = () => {}) {
   // One headline per act, from meaningful years of the user's life,
   // woven into the act's first beat (legacy fetched these but never used them)
   if (CONFIG.USE_HEADLINES) {
-    onStatus('Reading the news of your life…');
+    onStatus('news');
     const currentYear = new Date().getFullYear();
     const actYears = [birthYear, Math.min(birthYear + 25, currentYear), currentYear];
     const headlines = await Promise.all(
@@ -89,7 +90,7 @@ export async function generateStory(transcript, onStatus = () => {}) {
     });
   }
 
-  onStatus('Searching 360° worlds and sounds…');
+  onStatus('media');
   const tags = buildSearchTags(profile, selection);
   const scenes = texts.map((text, i) => {
     const scene = { text, image: null, sounds: [] };

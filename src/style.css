@@ -123,44 +123,74 @@ img.top {
   color: #c00;
 }
 
-/* In-scene HUD */
+/* In-scene HUD — same identity as the intro: deep blue, orange, biro */
 .hud {
   position: fixed;
   z-index: 5;
   left: 50%;
-  bottom: 2em;
+  bottom: 1.6em;
   transform: translateX(-50%);
-  width: min(40em, 90vw);
+  width: min(44em, 92vw);
   text-align: center;
 }
 
 .hud__question {
-  font-size: 1rem;
-  background: rgba(0, 0, 0, 0.55);
-  border-radius: 8px;
-  padding: 0.8em 1.2em;
-  margin-bottom: 0.8em;
+  font-family: biro, cursive;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  background: rgba(0, 50, 100, 0.85);
+  backdrop-filter: blur(6px);
+  border-radius: 14px;
+  padding: 0.9em 1.4em;
+  margin-bottom: 0.6em;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
 }
 
 .hud__transcript {
-  min-height: 2.4em;
   font-size: 0.9rem;
   font-style: italic;
-  color: #ddd;
-  background: rgba(0, 0, 0, 0.35);
-  border-radius: 8px;
-  padding: 0.6em 1.2em;
-  margin-bottom: 1em;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 20, 40, 0.45);
+  backdrop-filter: blur(6px);
+  border-radius: 10px;
+  padding: 0.55em 1.2em;
+  margin-bottom: 0.7em;
 }
 
 .hud__transcript--alert {
-  color: #ffb3b3;
+  color: #ffc4b3;
   font-style: normal;
+}
+
+/* Live profile checklist */
+.hud__chips {
+  display: flex;
+  gap: 0.5em;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 0.9em;
+}
+
+.chip {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.75);
+  border: 1px dashed rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  padding: 0.35em 1em;
+  background: rgba(0, 20, 40, 0.35);
+  transition: all 0.25s ease;
+}
+
+.chip--ok {
+  border: 1px solid #e94e1b;
+  background: #e94e1b;
+  color: #fff;
 }
 
 .hud__controls {
   display: flex;
-  gap: 1em;
+  gap: 0.8em;
   justify-content: center;
   align-items: center;
 }
@@ -169,9 +199,64 @@ img.top {
   flex: 1;
   min-width: 0;
   border: 0;
-  border-radius: 4px;
-  padding: 0.8em 1em;
+  border-radius: 999px;
+  padding: 0.85em 1.3em;
   font-size: 0.9rem;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   color: #222;
+  outline: none;
+}
+
+.hud__controls input:focus {
+  box-shadow: 0 0 0 3px rgba(233, 78, 27, 0.55);
+}
+
+.hud__counter {
+  font-family: biro, cursive;
+  font-size: 1.15rem;
+  min-width: 4em;
+}
+
+.button--ghost {
+  background: rgba(0, 20, 40, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Generation progress steps */
+.hud__progress {
+  display: flex;
+  gap: 0.6em;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.step {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.55);
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 0.5em 1.2em;
+  background: rgba(0, 20, 40, 0.35);
+  transition: all 0.3s ease;
+}
+
+.step--active {
+  color: #fff;
+  border-style: solid;
+  border-color: #e94e1b;
+  background: rgba(233, 78, 27, 0.85);
+  animation: pulse 0.9s infinite alternate;
+}
+
+.step--done {
+  color: #fff;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(0, 50, 100, 0.75);
+}
+
+.step--done::before {
+  content: '✓ ';
 }

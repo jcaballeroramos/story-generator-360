@@ -3,6 +3,7 @@ import { PanoramaScene } from './scene.js';
 import { SpeechCapture } from './speech.js';
 import { SceneAudio } from './audio.js';
 import { UI3D } from './ui3d.js';
+import { analyze } from './analysis.js';
 import { generateStory } from './story.js';
 
 const ui = {
@@ -14,11 +15,25 @@ const ui = {
   transcript: document.getElementById('transcript'),
   typed: document.getElementById('typed'),
   interview: document.getElementById('interview'),
+  chips: document.getElementById('chips'),
+  chip: {
+    name: document.getElementById('chip-name'),
+    age: document.getElementById('chip-age'),
+    country: document.getElementById('chip-country'),
+    about: document.getElementById('chip-about'),
+  },
   mic: document.getElementById('mic'),
   generate: document.getElementById('generate'),
+  progress: document.getElementById('progress'),
+  step: {
+    analyze: document.getElementById('step-analyze'),
+    news: document.getElementById('step-news'),
+    media: document.getElementById('step-media'),
+  },
   nav: document.getElementById('nav'),
   prev: document.getElementById('prev'),
   next: document.getElementById('next'),
+  counter: document.getElementById('counter'),
   restart: document.getElementById('restart'),
 };
 
@@ -31,6 +46,8 @@ scene.onFrame = (dt) => ui3d.update(dt);
 // --- Interview ---
 
 let speech = null;
+let liveText = ''; // latest voice text, interim results included
+
 if (SpeechCapture.isSupported()) {
   speech = new SpeechCapture();
 } else {
@@ -39,11 +56,30 @@ if (SpeechCapture.isSupported()) {
 }
 
 function currentTranscript() {
-  return `${speech?.transcript ?? ''} ${ui.typed.value}`.trim();
+  return `${liveText} ${ui.typed.value}`.trim();
 }
 
-function refreshGenerate() {
-  ui.generate.disabled = currentTranscript().length === 0;
+// Live profile checklist: re-analyze the transcript (all local) as it grows
+// so the chips show what the system already understood and what's missing.
+let chipTimer = null;
+
+function setChip(chip, value) {
+  chip.classList.toggle('chip--ok', Boolean(value));
+  chip.textContent = value ? `${chip.dataset.label} · ${value}` : chip.dataset.label;
+}
+
+function scheduleChipUpdate() {
+  clearTimeout(chipTimer);
+  chipTimer = setTimeout(async () => {
+    const text = currentTranscript();
+    ui.generate.disabled = text.length === 0;
+    if (!text) return;
+    const profile = await analyze(text);
+    setChip(ui.chip.name, profile.name);
+    setChip(ui.chip.age, profile.age);
+    setChip(ui.chip.country, profile.country?.name);
+    setChip(ui.chip.about, profile.nouns.length ? `${profile.nouns.length} things` : null);
+  }, 350);
 }
 
 ui.start.addEventListener('click', () => {
@@ -54,11 +90,14 @@ ui.start.addEventListener('click', () => {
 
 if (speech) {
   speech.onPartial = (text) => {
+    liveText = text;
     ui.transcript.textContent = text;
+    scheduleChipUpdate();
   };
   speech.onFinal = (text) => {
+    liveText = text;
     ui.transcript.textContent = text;
-    refreshGenerate();
+    scheduleChipUpdate();
   };
   speech.onError = (error) => {
     ui.mic.classList.remove('button--recording');
@@ -78,7 +117,29 @@ if (speech) {
   });
 }
 
-ui.typed.addEventListener('input', refreshGenerate);
+ui.typed.addEventListener('input', scheduleChipUpdate);
+ui.typed.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !ui.generate.disabled) ui.generate.click();
+});
+
+// --- Generation progress ---
+
+const STEP_ORDER = ['analyze', 'news', 'media'];
+
+function markStep(key) {
+  for (const k of STEP_ORDER) {
+    const step = ui.step[k];
+    step.classList.toggle('step--active', k === key);
+    if (STEP_ORDER.indexOf(k) < STEP_ORDER.indexOf(key)) {
+      step.classList.add('step--done');
+      step.classList.remove('step--active');
+    }
+  }
+}
+
+function resetSteps() {
+  for (const k of STEP_ORDER) ui.step[k].classList.remove('step--active', 'step--done');
+}
 
 // --- Story playback ---
 
@@ -89,6 +150,7 @@ async function showScene(index) {
   current = index;
   const item = scenes[index];
   ui.question.textContent = '…';
+  ui.counter.textContent = `${index + 1} / ${scenes.length}`;
   await item.ready;
   if (current !== index) return; // user already navigated elsewhere
   ui.question.textContent = item.text;
@@ -112,24 +174,32 @@ ui.generate.addEventListener('click', async () => {
   ui.generate.disabled = true;
   audio.resume(); // unlock the AudioContext while we have a user gesture
 
-  const result = await generateStory(currentTranscript(), (status) => {
-    ui.transcript.textContent = status;
-  }).catch((err) => {
+  ui.interview.classList.add('hidden');
+  ui.chips.classList.add('hidden');
+  ui.progress.classList.remove('hidden');
+  ui.transcript.classList.add('hidden');
+
+  const result = await generateStory(currentTranscript(), markStep).catch((err) => {
     console.error(err);
     return { missing: ['Something went wrong — please try again.'] };
   });
 
   if (result.missing) {
+    // back to the interview, with the chips explaining what's missing
+    ui.progress.classList.add('hidden');
+    resetSteps();
+    ui.interview.classList.remove('hidden');
+    ui.chips.classList.remove('hidden');
+    ui.transcript.classList.remove('hidden');
     ui.transcript.classList.add('hud__transcript--alert');
     ui.transcript.textContent = result.missing.join(' ');
     ui.generate.disabled = false;
     return;
   }
 
-  ui.transcript.classList.remove('hud__transcript--alert');
   scenes = result.scenes;
-  ui.interview.classList.add('hidden');
-  ui.transcript.classList.add('hidden');
+  await scenes[0].ready; // keep the progress steps up while the first world loads
+  ui.progress.classList.add('hidden');
   ui.nav.classList.remove('hidden');
   showScene(0);
 });

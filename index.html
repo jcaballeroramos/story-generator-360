@@ -27,16 +27,32 @@
 
   <div class="hud hidden" id="hud">
     <p class="hud__question" id="question"></p>
-    <p class="hud__transcript" id="transcript">…</p>
+    <p class="hud__transcript" id="transcript">Press the mic and speak — or type below.</p>
+
+    <div class="hud__chips" id="chips">
+      <span class="chip" id="chip-name" data-label="Name">Name</span>
+      <span class="chip" id="chip-age" data-label="Age">Age</span>
+      <span class="chip" id="chip-country" data-label="Country">Country</span>
+      <span class="chip" id="chip-about" data-label="About you">About you</span>
+    </div>
+
     <div class="hud__controls" id="interview">
-      <button id="mic" class="button button--round" title="Speak">🎤</button>
+      <button id="mic" class="button button--round" aria-label="Toggle voice input">🎤</button>
       <input id="typed" type="text" placeholder="…or type about yourself here" autocomplete="off">
       <button id="generate" class="button" disabled>Generate story</button>
     </div>
+
+    <div class="hud__progress hidden" id="progress">
+      <span class="step" id="step-analyze">Reading your words</span>
+      <span class="step" id="step-news">Browsing old news</span>
+      <span class="step" id="step-media">Building 360&deg; worlds</span>
+    </div>
+
     <div class="hud__controls hidden" id="nav">
-      <button id="prev" class="button button--round" title="Previous scene">&#8249;</button>
-      <button id="next" class="button button--round" title="Next scene">&#8250;</button>
-      <button id="restart" class="button button--round" title="New story">&#8635;</button>
+      <button id="prev" class="button button--round" aria-label="Previous scene">&#8249;</button>
+      <span class="hud__counter" id="counter"></span>
+      <button id="next" class="button button--round" aria-label="Next scene">&#8250;</button>
+      <button id="restart" class="button button--ghost" aria-label="New story">&#8635; New story</button>
     </div>
   </div>
 
