@@ -1,0 +1,72 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { VRButton } from 'three/addons/webxr/VRButton.js';
+import { CONFIG } from './config.js';
+
+// Owns the Three.js renderer, camera and the 360° sky sphere.
+// Replaces the old A-Frame <a-sky> + <a-animation> setup.
+export class PanoramaScene {
+  constructor(container = document.body) {
+    this.scene = new THREE.Scene();
+
+    this.camera = new THREE.PerspectiveCamera(
+      75,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      CONFIG.SKY_RADIUS * 2,
+    );
+    this.camera.position.set(0, 0, 0.01);
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    this.renderer.setPixelRatio(window.devicePixelRatio);
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.xr.enabled = true;
+    container.appendChild(this.renderer.domElement);
+    container.appendChild(VRButton.createButton(this.renderer));
+
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableZoom = false;
+    this.controls.enablePan = false;
+    this.controls.rotateSpeed = -0.35; // drag the world, not the camera
+
+    // Sky: inside-out sphere with an equirectangular texture
+    const geometry = new THREE.SphereGeometry(CONFIG.SKY_RADIUS, 60, 40);
+    geometry.scale(-1, 1, 1);
+    this.skyMaterial = new THREE.MeshBasicMaterial({ transparent: true });
+    this.sky = new THREE.Mesh(geometry, this.skyMaterial);
+    this.scene.add(this.sky);
+
+    this.textureLoader = new THREE.TextureLoader();
+    this.fade = null; // active fade-in, advanced in the render loop
+
+    window.addEventListener('resize', () => this.onResize());
+    this.renderer.setAnimationLoop((time) => this.render(time));
+  }
+
+  // Swap the panorama, fading the new texture in (old <a-animation> behaviour).
+  async setPanorama(url) {
+    const texture = await this.textureLoader.loadAsync(url);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    this.skyMaterial.map?.dispose();
+    this.skyMaterial.map = texture;
+    this.skyMaterial.opacity = 0;
+    this.skyMaterial.needsUpdate = true;
+    this.fade = { start: performance.now(), duration: CONFIG.FADE_SECONDS * 1000 };
+  }
+
+  render(time) {
+    if (this.fade) {
+      const t = (time - this.fade.start) / this.fade.duration;
+      this.skyMaterial.opacity = Math.min(t, 1);
+      if (t >= 1) this.fade = null;
+    }
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  onResize() {
+    this.camera.aspect = window.innerWidth / window.innerHeight;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+}

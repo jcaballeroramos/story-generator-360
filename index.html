@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Story Generator — VR-360 storytelling</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+
+<body>
+  <div class="intro" id="intro">
+    <div class="intro__inner">
+      <img class="intro__icon" src="/media/iconshome.png" alt="">
+      <p class="intro__heading">STORY GENERATOR<br>Reusing media for VR-360 storytelling</p>
+      <p class="intro__dek">Databases from NYT, Flickr, Freesound and World Bank.<br>
+        Use your cardboard or computer.</p>
+      <button id="start" class="button">Start</button>
+      <p class="intro__warn hidden" id="speech-warn">
+        Your browser does not support speech recognition — try Chrome.
+      </p>
+    </div>
+  </div>
+
+  <div class="hud hidden" id="hud">
+    <p class="hud__question" id="question"></p>
+    <p class="hud__transcript" id="transcript">…</p>
+    <div class="hud__controls">
+      <button id="mic" class="button button--round" title="Hold a conversation">🎤</button>
+      <button id="generate" class="button" disabled>Generate story</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>

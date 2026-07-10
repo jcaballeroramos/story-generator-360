@@ -1,0 +1,138 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.button {
+  border: 0;
+  border-radius: 4px;
+  background: #e94e1b;
+  color: #fff;
+  font-size: 1rem;
+  padding: 0.7em 2em;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.button--round {
+  border-radius: 50%;
+  width: 3.2em;
+  height: 3.2em;
+  padding: 0;
+  font-size: 1.2rem;
+}
+
+.button--recording {
+  background: #c00;
+  animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.15); }
+}
+
+/* Three's VRButton injects inline styles centering it at the bottom,
+   where it collides with the HUD — pin it to the corner instead. */
+#VRButton {
+  left: auto !important;
+  right: 1.5em !important;
+  bottom: 1.5em !important;
+}
+
+/* Intro overlay */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f2ee;
+  color: #222;
+  text-align: center;
+}
+
+.intro__inner {
+  max-width: 34em;
+  padding: 2em;
+}
+
+.intro__icon {
+  width: 90px;
+  margin-bottom: 1.5em;
+}
+
+.intro__heading {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.8em;
+}
+
+.intro__dek {
+  font-size: 0.95rem;
+  color: #666;
+  margin-bottom: 2em;
+}
+
+.intro__warn {
+  margin-top: 1.5em;
+  color: #c00;
+}
+
+/* In-scene HUD */
+.hud {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: 2em;
+  transform: translateX(-50%);
+  width: min(40em, 90vw);
+  text-align: center;
+}
+
+.hud__question {
+  font-size: 1rem;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 8px;
+  padding: 0.8em 1.2em;
+  margin-bottom: 0.8em;
+}
+
+.hud__transcript {
+  min-height: 2.4em;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: #ddd;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 8px;
+  padding: 0.6em 1.2em;
+  margin-bottom: 1em;
+}
+
+.hud__controls {
+  display: flex;
+  gap: 1em;
+  justify-content: center;
+  align-items: center;
+}
