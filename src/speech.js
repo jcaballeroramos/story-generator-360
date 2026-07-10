@@ -42,14 +42,19 @@ export class SpeechCapture {
       this.transcript = `${this.transcript} ${this.sessionFinal}`.trim();
       this.sessionFinal = '';
       if (this.listening) {
-        this.recognition.start();
+        try {
+          this.recognition.start();
+        } catch {
+          // already restarting — the next onend will pick it up
+        }
       } else if (this.transcript) {
         this.onFinal?.(this.transcript);
       }
     };
 
     this.recognition.onerror = (event) => {
-      if (event.error === 'no-speech') return; // harmless, onend restarts
+      // harmless: silence (onend restarts) and our own stop() calls
+      if (event.error === 'no-speech' || event.error === 'aborted') return;
       this.listening = false;
       this.onError?.(event.error);
     };
@@ -59,7 +64,11 @@ export class SpeechCapture {
     if (this.listening) return;
     this.listening = true;
     this.sessionFinal = '';
-    this.recognition.start();
+    try {
+      this.recognition.start();
+    } catch {
+      // an ending session is still closing; onend will restart it
+    }
   }
 
   stop() {

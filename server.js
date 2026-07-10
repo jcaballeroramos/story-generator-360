@@ -1,4 +1,5 @@
 import express from 'express';
+import compression from 'compression';
 import path from 'node:path';
 
 // Production server (Railway): serves the built app from dist/ and
@@ -6,6 +7,7 @@ import path from 'node:path';
 // API keys from environment variables so they never reach the client.
 
 const app = express();
+app.use(compression());
 
 const ROUTES = {
   '/api/flickr': ['https://api.flickr.com/services/rest', 'api_key', process.env.FLICKR_API_KEY],
@@ -30,7 +32,18 @@ for (const [route, [target, keyParam, key]] of Object.entries(ROUTES)) {
 }
 
 const dist = path.resolve('dist');
-app.use(express.static(dist));
+app.use(express.static(dist, {
+  setHeaders(res, filePath) {
+    if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+      // Vite emits content-hashed filenames — safe to cache forever
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    } else {
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+    }
+  },
+}));
 app.use((req, res) => res.sendFile(path.join(dist, 'index.html')));
 
 const port = process.env.PORT || 8080;

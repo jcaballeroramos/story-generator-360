@@ -48,7 +48,13 @@ export class SceneAudio {
         (buffer) => {
           if (generation !== this.generation) return;
           sound.setBuffer(buffer);
+          // fade in so scene changes blend instead of cutting
+          sound.setVolume(0);
           sound.play();
+          const gain = sound.gain.gain;
+          const now = this.listener.context.currentTime;
+          gain.setValueAtTime(0, now);
+          gain.linearRampToValueAtTime(CONFIG.AUDIO_VOLUME, now + 1.5);
         },
         undefined,
         () => {
@@ -65,10 +71,22 @@ export class SceneAudio {
   }
 
   stop() {
+    const now = this.listener.context.currentTime;
     for (const holder of this.holders) {
       const sound = holder.children[0];
-      if (sound?.isPlaying) sound.stop();
-      this.scene.remove(holder);
+      if (sound?.isPlaying) {
+        // fade out, then release
+        const gain = sound.gain.gain;
+        gain.cancelScheduledValues(now);
+        gain.setValueAtTime(gain.value, now);
+        gain.linearRampToValueAtTime(0.0001, now + 0.7);
+        setTimeout(() => {
+          if (sound.isPlaying) sound.stop();
+          this.scene.remove(holder);
+        }, 800);
+      } else {
+        this.scene.remove(holder);
+      }
     }
     for (const audio of this.fallbacks) {
       audio.pause();

@@ -24,16 +24,33 @@ function loadJobs() {
   return jobsPromise;
 }
 
-// Score-based lookup, as in legacy findelementA: the candidate whose label
-// contains the most (and longest) transcript words wins.
+// Colloquial country names → the World Bank dataset's official names
+const COUNTRY_ALIASES = {
+  usa: 'United States', america: 'United States', states: 'United States',
+  uk: 'United Kingdom', england: 'United Kingdom', britain: 'United Kingdom',
+  scotland: 'United Kingdom', holland: 'Netherlands', russia: 'Russian Federation',
+  korea: 'Korea, Rep.', venezuela: 'Venezuela, RB', iran: 'Iran, Islamic Rep.',
+  egypt: 'Egypt, Arab Rep.', syria: 'Syrian Arab Republic', laos: 'Lao PDR',
+  czechia: 'Czech Republic', ivory: "Cote d'Ivoire",
+};
+
+// Score-based lookup (successor of legacy findelementA): word-level matching
+// with prefix tolerance, so "filmmaker" finds "Film and Video Editors".
 function bestMatch(words, candidates, getLabel) {
   let best = null;
   let bestScore = 0;
   for (const candidate of candidates) {
-    const label = getLabel(candidate).toLowerCase();
+    const labelWords = getLabel(candidate).toLowerCase().split(/[^a-z]+/);
     let score = 0;
     for (const word of words) {
-      if (word.length >= 4 && label.includes(word)) score += word.length;
+      if (word.length < 4) continue;
+      for (const labelWord of labelWords) {
+        if (labelWord.length < 4) continue;
+        if (labelWord === word) score += word.length * 2;
+        else if (labelWord.startsWith(word) || word.startsWith(labelWord)) {
+          score += Math.min(word.length, labelWord.length);
+        }
+      }
     }
     if (score > bestScore) {
       bestScore = score;
@@ -69,8 +86,12 @@ export async function analyze(transcript) {
     .filter((n) => Number.isInteger(n) && n > 0 && n < 120);
   const age = numbers[0] ?? null;
 
-  const country = bestMatch(words, countries, (c) => c.name);
-  const job = bestMatch(words, jobs, (j) => j.Occupation);
+  const aliased = words.map((w) => COUNTRY_ALIASES[w]).find(Boolean);
+  const country = (aliased && countries.find((c) => c.name === aliased)) ||
+    bestMatch(words, countries, (c) => c.name);
+  // "I work as…" — generic work-words would match half the occupation list
+  const jobWords = words.filter((w) => !['work', 'works', 'working', 'worker'].includes(w));
+  const job = bestMatch(jobWords, jobs, (j) => j.Occupation);
 
   // Vocabulary for the grammar and the media searches
   const exclude = new Set([

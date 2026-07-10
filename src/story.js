@@ -103,19 +103,22 @@ export async function generateStory(transcript, onStatus = () => {}) {
   );
   const birthYear = buildGrammarRules(grammar, profile, selection);
 
-  // Headlines come first now — they feed both story writers
-  let headlines = [];
+  // One headline per act, from meaningful years of the user's life.
+  // Sequential with a small gap — the NYT API has a tight per-minute limit
+  // and a burst of six parallel calls gets rate-limited.
+  const headlines = [];
   if (CONFIG.USE_HEADLINES) {
     onStatus('news');
     const currentYear = new Date().getFullYear();
     const actYears = [birthYear, Math.min(birthYear + 25, currentYear), currentYear];
-    headlines = await Promise.all(
-      actYears.map((year) =>
-        findHeadline(profile.country.name, year)
-          .then((h) => h ?? findHeadline(profile.country.region.value, year))
-          .then((headline) => ({ year, headline })),
-      ),
-    );
+    for (const year of actYears) {
+      const headline = (await findHeadline(profile.country.name, year))
+        ?? (await findHeadline(profile.country.region.value, year));
+      headlines.push({ year, headline });
+      if (year !== actYears[actYears.length - 1]) {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+    }
   }
 
   const story = grammarStory(grammar, profile, selection, headlines);

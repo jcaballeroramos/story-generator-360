@@ -251,6 +251,17 @@ ui.generate.addEventListener('click', async () => {
 
   scenes = result.scenes;
   storyTitle = result.title;
+
+  // live counter on the media step while worlds resolve
+  const mediaLabel = ui.step.media.textContent;
+  let readyCount = 0;
+  scenes.forEach((s) => s.ready.then(() => {
+    readyCount += 1;
+    if (!ui.progress.classList.contains('hidden')) {
+      ui.step.media.textContent = `${mediaLabel} · ${readyCount}/${scenes.length}`;
+    }
+  }));
+
   await scenes[0].ready; // keep the progress steps up while the first world loads
   ui.progress.classList.add('hidden');
   ui.nav.classList.remove('hidden');
