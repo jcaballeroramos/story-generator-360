@@ -3,40 +3,64 @@
     "UP DP TP QP CP XP VP EP NP PP LP WP"
   ],
   "UP": [
-    "1. Country 2050. User is Y3ear years old and Sx is living Pn last day on earth."
+    "1. Country 2050. User is Y3ear years old and Sx is living Pn last day on earth.",
+    "Country, 2050. User is Y3ear years old, and this PDay is Pn last day on earth.",
+    "The year is 2050. In Country, everyone knows their last day. User's is today. Sx is Y3ear."
   ],
   "DP": [
-    "2. The Enemies were satisfied with Pn services and now they have to decide how Sx will die."
+    "2. The Enemies were satisfied with Pn services and now they have to decide how Sx will die.",
+    "The Enemies were satisfied with Pn services around Job. Now they will decide how Sx dies.",
+    "A Med arrives at PDay: the Enemies have chosen Ob. User's service around Job is over."
   ],
   "TP": [
-    "3. User was scared and Sx escapes."
+    "3. User was scared and Sx escapes.",
+    "User was scared. So Sx escapes through the streets of Capital.",
+    "User does not wait. Sx runs, past the old PlaceA, out of Capital, into the dark."
   ],
   "QP": [
-    "4. One PDay User met a Mentor, who gives a magic Gift1 to live forever."
+    "4. One PDay User met a Mentor, who gives a magic Gift1 to live forever.",
+    "One PDay User met a Mentor, who gave Ob a magic Gift1 said to grant eternity.",
+    "In the ruins of a PlaceB, a Mentor pressed a Gift1 into User's hands: 'This defeats death.'"
   ],
   "CP": [
-    "5. User didn't understand how Gift1 will give the eternity. In the meantime, Enemies were closer. User ran and took the PDay Transport."
+    "5. User didn't understand how Gift1 will give the eternity. In the meantime, Enemies were closer. User ran and took the PDay Transport.",
+    "User didn't understand how a Gift1 gives eternity. The Enemies were close. Sx took the PDay Transport.",
+    "No time for questions: the Enemies were closing in. User ran with the Gift1 and jumped on the Transport."
   ],
   "XP": [
-    "6. One night in a BAdj PlaceB, User met a Allies who stole Gift1 and send Pn to PlaceC."
+    "6. One night in a BAdj PlaceB, User met a Allies who stole the Gift1 and sent Ob to the PlaceC.",
+    "One night in a BAdj PlaceB, a Allies stole the Gift1 and sent Ob to the PlaceC.",
+    "In a BAdj PlaceB, User trusted a Allies. Mistake: the Gift1 vanished, and User woke in the PlaceC."
   ],
   "VP": [
-    "7. Once in PlaceC, User wakes up. Sx was Feelling."
+    "7. Once in PlaceC, User wakes up. Sx is Feelling.",
+    "Once in the PlaceC, User wakes up Feelling.",
+    "The PlaceC at PDay: cold light, far voices. User wakes Feelling."
   ],
   "EP": [
-    "8. Sx was Feelling with no chances to survive. Enemies were searching the entire Capital for find Pn."
+    "8. Sx was Feelling with no chances to survive. Enemies were searching the entire Capital to find Ob.",
+    "Sx was Feelling, with no chance to survive. The Enemies were searching all of Capital to find Ob.",
+    "No exit. Above, the Enemies swept Capital street by street, looking for Ob."
   ],
   "NP": [
-    "9. A group of people of the revolution found Pn before. A lot of people died. One of them give a Gift2 to User."
+    "9. A group of people of the revolution found Pn before. A lot of people died. One of them gives a Gift2 to User.",
+    "A group from the revolution found Ob first. Many died. One of them gave User a Gift2.",
+    "Then the revolution broke through the walls. In the smoke, a stranger pressed a Gift2 into User's hands."
   ],
   "PP": [
-    "10. User felt stronger than before. Now Sx Threshold. Destiny."
+    "10. User felt stronger than before. Now Sx Threshold. Destiny.",
+    "User felt stronger than before. Now Sx Threshold. Destiny.",
+    "Something changed in User. Sx decided to Threshold, holding the Gift2. Destiny."
   ],
   "LP": [
-    "11. User faces Enemies for the first time. Now Sx understood everything. Sx uses Pn Gift2 and kill Enemies."
+    "11. User faces Enemies for the first time. Now Sx understood everything. Sx uses Pn Gift2 and kills the Enemies.",
+    "User faces the Enemies for the first time, understands everything, and uses the Gift2. The Enemies fall.",
+    "Face to face at last: User, the Gift2, and the Enemies. One flash of light. It is done."
   ],
   "WP": [
-    "12. All has finished. Now in Country everybody could decide how they will die."
+    "12. All has finished. Now in Country everybody could decide how they will die.",
+    "All has finished. From today, in Country, everybody decides how they will die.",
+    "It is over. The last day ends, and in Country every day after belongs to the living. THE END."
   ],
   "QAdj": [
     "comfortable",
@@ -55,7 +79,7 @@
     "At once",
     "Abruptly",
     "In a trice",
-    "Swiftly unexpectedly",
+    "Swiftly, unexpectedly",
     "Without warning",
     "Without notice"
   ],
@@ -126,12 +150,12 @@
   "Accept": [
     "accepts",
     "gives an affirmative answer",
-    "say yes",
+    "says yes",
     "agrees"
   ],
   "Threshold": [
     "starts the journey",
-    "embraces the hakuna matata lifes",
+    "embraces the hakuna matata life",
     "must overcome Pn fears",
     "crosses the threshold",
     "plans a route",
@@ -219,5 +243,19 @@
     "User's Last Day on Earth",
     "Country 2050",
     "The End of User"
+  ],
+  "SCENERY": [
+    "Country aerial city",
+    "futuristic city night",
+    "Capital street night",
+    "abandoned ruins",
+    "Transport road night",
+    "PlaceB dark",
+    "PlaceC cold interior",
+    "Capital aerial",
+    "underground tunnel",
+    "desert dawn",
+    "city lights night",
+    "Country sunset mountains"
   ]
 }

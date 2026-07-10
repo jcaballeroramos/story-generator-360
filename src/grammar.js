@@ -39,6 +39,12 @@ export class Grammar {
     if (!rule) return ruleName;
     const template = rule.alternatives[Math.floor(Math.random() * rule.alternatives.length)];
     if (rule.literal || depth > 10) return template;
+    return this.expandText(template, depth);
+  }
+
+  // Expand rule names inside an arbitrary template string (used for the
+  // per-beat SCENERY search queries as well as the beats themselves).
+  expandText(template, depth = 0) {
     if (!this.pattern) this.compile();
     return template.replace(this.pattern, (name) => this.expand(name, depth + 1));
   }

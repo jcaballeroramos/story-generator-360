@@ -23,7 +23,7 @@ async function searchFlickr(text) {
     '&extras=url_k,url_h,url_o,o_dims&per_page=150&format=json&nojsoncallback=1';
   const data = await fetchJSON(url);
   const photos = data.photos?.photo ?? [];
-  if (!photos.length) return null;
+  if (!photos.length) return [];
 
   // Rank candidates: a true equirectangular is 2:1 — anything else warps
   // on the sphere. Prefer the original file when it's big but not huge,
@@ -45,17 +45,31 @@ async function searchFlickr(text) {
     candidates.filter((c) => c.sharp),
     candidates,
   ];
-  return pick(pools.find((pool) => pool.length)).src;
+  return pools.find((pool) => pool.length).map((c) => c.src);
 }
 
-export async function findPanorama(terms) {
+// Progressive search: all terms together (most relevant), then the first
+// term alone (broader), then anything from the group. `used` prevents the
+// same panorama from appearing twice in one story.
+export async function findPanorama(terms, used = new Set()) {
+  const clean = terms.filter(Boolean);
+  const attempts = [...new Set([clean.join(' '), clean[0] ?? '', ''])];
   try {
-    const query = terms.filter(Boolean).join(' OR ');
-    return (await searchFlickr(query)) ?? (await searchFlickr('')) ?? pick(CONFIG.FALLBACK_PANORAMAS);
+    for (const query of attempts) {
+      const fresh = (await searchFlickr(query)).filter((src) => !used.has(src));
+      if (fresh.length) {
+        const src = pick(fresh);
+        used.add(src);
+        return src;
+      }
+    }
   } catch (err) {
     console.warn('Flickr unavailable, using local panorama:', err.message);
-    return pick(CONFIG.FALLBACK_PANORAMAS);
   }
+  const locals = CONFIG.FALLBACK_PANORAMAS.filter((src) => !used.has(src));
+  const src = pick(locals.length ? locals : CONFIG.FALLBACK_PANORAMAS);
+  used.add(src);
+  return src;
 }
 
 // --- Freesound: ambient sounds per scene ---

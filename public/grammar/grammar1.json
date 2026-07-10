@@ -3,40 +3,64 @@
     "UP DP TP QP CP XP VP EP NP PP LP WP"
   ],
   "UP": [
-    "1. User lives a QAdj life in PAdj PlaceA, surrounded by Pn Relatives since Y1ear."
+    "1. User lives a QAdj life in PAdj PlaceA, surrounded by Pn Relatives since Y1ear.",
+    "User has lived in PAdj PlaceA since Y1ear, surrounded by Pn Relatives, working around Job and collecting Likess.",
+    "Every PDay since Y1ear, User wakes in the same PlaceA, feeds the Animal and dreams about Likess."
   ],
   "DP": [
-    "2. One PDay, User receives a Med from Capital stating:'CAction'"
+    "2. One PDay, User receives a Med from Capital stating:'CAction'",
+    "It is a QAdj PDay until a Med arrives from Capital: 'CAction'. User reads it twice.",
+    "One PDay the Animal drags in a Med from Capital. It says: 'CAction'."
   ],
   "TP": [
-    "3. User Refuse. And keeps doing what Sx likes."
+    "3. User Refuse. And keeps doing what Sx likes.",
+    "User Refuse. Sx goes back to Likess and pretends the Med never came.",
+    "At first User Refuse. Who would leave PAdj PlaceA for that?"
   ],
   "QP": [
-    "4. TAdj User meets a Mentor. The Mentor gives Pn a Gift1 to Help User on Pn journey."
+    "4. TAdj User meets a Mentor. The Mentor gives Pn a Gift1 to Help User on Pn journey.",
+    "Then a Mentor appears at the door of the PlaceA, holding a Gift1. 'You will need this,' the Mentor says.",
+    "TAdj a Mentor blocks Pn path, offers a Gift1, and promises to Help User on the journey."
   ],
   "CP": [
-    "5. User Accept, Sx Threshold and takes the PDay Transport."
+    "5. User Accept, Sx Threshold and takes the PDay Transport.",
+    "So User Accept. Sx packs the Gift1, hugs Pn Relatives goodbye, and boards the PDay Transport.",
+    "User Accept at last. The Transport leaves PlaceA at PDay, heading toward the unknown."
   ],
   "XP": [
-    "6. One night in a BAdj PlaceB, User meets a Allies, together Test using Pn Gift1. They became inseparable Relation."
+    "6. One night in a BAdj PlaceB, User meets a Allies, together Test using Pn Gift1. They became inseparable Relation.",
+    "In a BAdj PlaceB, User meets a Allies who knows the Enemies well. Together they Test, and they become Relation.",
+    "At a BAdj PlaceB the road brings User a Allies. They Test all night and become Relation."
   ],
   "VP": [
-    "7. User and Pn friend are getting close to Enemies's PlaceC. They Plan"
+    "7. User and Pn friend are getting close to Enemies's PlaceC. They Plan",
+    "The PlaceC of the Enemies rises on the horizon. User and the Allies stop, breathe, and Plan.",
+    "By PDay they reach the walls of the Enemies's PlaceC. Quietly, they Plan."
   ],
   "EP": [
-    "8. Now User is inside PlaceC. Sx tries to get closer to Enemies but there are Hatess all around."
+    "8. Now User is inside PlaceC. Sx tries to get closer to Enemies but there are Hatess all around.",
+    "Inside the PlaceC everything smells of Hatess. User moves in the dark, the Gift1 warm in Pn hands.",
+    "User slips into the PlaceC. Somewhere inside, the Enemies waits among Hatess."
   ],
   "NP": [
-    "9. Sx Action2s but Pn SAdj Allies dies. The Enemies escapes but Sx gets a special Gift2 before."
+    "9. Sx Action2s but Pn SAdj Allies dies. The Enemies escapes but Sx gets a special Gift2 before.",
+    "The Enemies strikes first and Pn SAdj Allies falls. In the chaos User seizes a Gift2 and runs.",
+    "There is a fight. The SAdj Allies does not survive it, but User escapes holding a strange Gift2."
   ],
   "PP": [
-    "10. User is Feelling. Sx just wants to work again in the area of Job. But Destiny"
+    "10. User is Feelling. Sx just wants to work again in the area of Job. But Destiny",
+    "User walks back through the night, Feelling, thinking about Job and Likess. But Destiny.",
+    "For a while User only wants Pn old life in PlaceA. Sx is Feelling. But Destiny."
   ],
   "LP": [
-    "11. User encounters Enemies for the first time. Enemies was more QualityE than Sx thought. User uses Pn Gift2 and wins!"
+    "11. User encounters Enemies for the first time. Enemies was more QualityE than Sx thought. User uses Pn Gift2 and wins!",
+    "At dawn the Enemies returns, QualityE than ever. User raises the Gift2. One breath, and it is over. User wins.",
+    "The last fight: the Enemies, QualityE than expected, against User and Pn Gift2. User wins."
   ],
   "WP": [
-    "12. User returns to Pn SAdj Country. Sx is an entirely new person. Finish. THE END."
+    "12. User returns to Pn SAdj Country. Sx is an entirely new person. Finish. THE END.",
+    "User returns to Pn SAdj Country changed forever. Finish. THE END.",
+    "Home again in Country, User plants the Gift2 in the garden of the PlaceA. Finish. THE END."
   ],
   "QAdj": [
     "comfortable",
@@ -217,5 +241,19 @@
     "The Journey of User",
     "User and the Enemies",
     "How User beat the Enemies"
+  ],
+  "SCENERY": [
+    "PlaceA countryside",
+    "Capital street",
+    "PlaceA sunset",
+    "misty forest path",
+    "Transport road",
+    "PlaceB night",
+    "PlaceC fortress walls",
+    "PlaceC dark interior",
+    "dark cave",
+    "mountain sunrise",
+    "storm ruins",
+    "Country landscape"
   ]
 }

@@ -29,7 +29,6 @@ const ui = {
   step: {
     analyze: document.getElementById('step-analyze'),
     news: document.getElementById('step-news'),
-    write: document.getElementById('step-write'),
     media: document.getElementById('step-media'),
   },
   nav: document.getElementById('nav'),
@@ -144,7 +143,7 @@ ui.typed.addEventListener('keydown', (e) => {
 
 // --- Generation progress ---
 
-const STEP_ORDER = ['analyze', 'news', 'write', 'media'];
+const STEP_ORDER = ['analyze', 'news', 'media'];
 
 function markStep(key) {
   for (const k of STEP_ORDER) {

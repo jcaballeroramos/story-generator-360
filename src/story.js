@@ -1,15 +1,8 @@
 import { CONFIG } from './config.js';
 import { analyze } from './analysis.js';
 import { loadGrammar } from './grammar.js';
-import { writeWithClaude } from './llm.js';
 import { STORY_ELEMENTS, pick } from './data/storyElements.js';
 import { findPanorama, findSounds, findHeadline } from './media.js';
-
-const CONCEPTS = {
-  '/grammar/grammar1.json': "a hero's journey — ordinary world, call to adventure, trials, return transformed",
-  '/grammar/grammar2.json': 'a surreal love story unfolding during one single day in the capital of their country',
-  '/grammar/grammar3.json': 'their last day on Earth, set in the year 2050, melancholic but luminous',
-};
 
 // The story pipeline, replacing the legacy callback chain
 // (textanalysis → getGender → addRules → NYT → Flickr → Freesound → scene)
@@ -64,28 +57,7 @@ function buildGrammarRules(grammar, profile, selection) {
   return birthYear;
 }
 
-// One search-tag set per scene, mirroring the legacy wtagA/wtagS order so
-// each panorama and soundscape relates to what that beat talks about.
-function buildSearchTags(profile, selection) {
-  const chunk = Math.ceil(profile.nouns.length / 3) || 1;
-  const nounChunks = [0, 1, 2].map((i) => profile.nouns.slice(i * chunk, (i + 1) * chunk));
-  return [
-    [selection.PlaceA],
-    [selection.Enemies],
-    nounChunks[0],
-    [selection.Gift1, selection.Mentor],
-    [selection.Transport],
-    [selection.Allies],
-    [selection.PlaceC],
-    nounChunks[1],
-    [selection.Gift2],
-    nounChunks[2],
-    [selection.Enemies],
-    [profile.country.name],
-  ];
-}
-
-// The original template-grammar storyteller, now the offline fallback.
+// The generative-grammar storyteller — the heart of the piece.
 function grammarStory(grammar, profile, selection, headlines) {
   const beats = grammar.raw('STORY')[0].trim().split(/\s+/);
   const texts = beats.map((beat) => polish(grammar.expand(beat)));
@@ -105,8 +77,17 @@ function grammarStory(grammar, profile, selection, headlines) {
     if (headline) texts[act * beatsPerAct] += phrasing[act](year, headline);
   });
 
-  const tags = buildSearchTags(profile, selection);
-  return { title, scenes: texts.map((text, i) => ({ text, tags: tags[i] })) };
+  // Each grammar carries a SCENERY list: one concrete visual search query
+  // per beat, expanded with the same fixed ingredients as the text — so the
+  // panorama shows the place the scene talks about.
+  const scenery = grammar.raw('SCENERY');
+  return {
+    title,
+    scenes: texts.map((text, i) => ({
+      text,
+      tags: (scenery[i] ? grammar.expandText(scenery[i]) : profile.country.name).split(/\s+/),
+    })),
+  };
 }
 
 // onStatus receives a step key: 'analyze' | 'news' | 'write' | 'media'
@@ -137,33 +118,20 @@ export async function generateStory(transcript, onStatus = () => {}) {
     );
   }
 
-  // Claude writes the story; the 2017 grammar engine is the offline fallback
-  onStatus('write');
-  const story = await writeWithClaude({
-    profile,
-    concept: CONCEPTS[grammarUrl],
-    selection,
-    headlines,
-    birthYear,
-  }).catch((err) => {
-    console.warn('Claude writer unavailable, using the grammar engine:', err.message);
-    return grammarStory(grammar, profile, selection, headlines);
-  });
+  const story = grammarStory(grammar, profile, selection, headlines);
 
   onStatus('media');
+  const usedImages = new Set(); // no panorama repeats within one story
   const beatsPerAct = Math.ceil(story.scenes.length / CONFIG.ACTS);
   const scenes = story.scenes.map((item, i) => {
     const act = ['I', 'II', 'III', 'IV'][Math.floor(i / beatsPerAct)];
     const scene = {
-      text: item.text.replace(/\*+/g, ''), // Claude sometimes emphasizes with markdown
+      text: item.text,
       title: `Act ${act} · Scene ${i + 1}`,
       image: null,
       sounds: [],
     };
-    // Claude scenes carry their own visual/sound queries; grammar scenes carry tags
-    const imageTerms = item.imageQuery ? [item.imageQuery] : item.tags;
-    const soundTerms = item.soundQuery ? item.soundQuery.split(/\s+/) : item.tags;
-    scene.ready = Promise.all([findPanorama(imageTerms), findSounds(soundTerms)])
+    scene.ready = Promise.all([findPanorama(item.tags, usedImages), findSounds(item.tags)])
       .then(([image, sounds]) => {
         scene.image = image;
         scene.sounds = sounds;

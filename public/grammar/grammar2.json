@@ -3,40 +3,64 @@
     "UP DP TP QP CP XP VP EP NP PP LP WP"
   ],
   "UP": [
-    "1. It was another WAdj day of Y2ear in Capital. User was working in something related to Job."
+    "1. It was another WAdj day of Y2ear in Capital. User was working in something related to Job.",
+    "Y2ear, Capital, another WAdj morning. User was on Pn way to work, something related to Job.",
+    "In Y2ear the days in Capital were all WAdj and identical. User worked around Job and thought about Likess."
   ],
   "DP": [
-    "2. It seemed like just another morning. But TAdj, that Enemies appears. It was love at first sight!"
+    "2. It seemed like just another morning. But TAdj, that Enemies appears. It was love at first sight!",
+    "But TAdj, in the middle of the crowd, User saw the Enemies. It was love at first sight!",
+    "Then, one PDay, that Enemies walked past carrying a Gift1. User's heart stopped. Love!"
   ],
   "TP": [
-    "3. But User can not accept. Pn Prob will be against their relationship."
+    "3. But User cannot accept. Pn Prob will be against their relationship.",
+    "But User cannot accept it. What would Pn Relatives say? Pn Prob stands against this love.",
+    "User hides the feeling. A love like this, in Capital, with Pn Prob watching? Impossible."
   ],
   "QP": [
-    "4. One PDay, User met a Mentor, who helped Pn with the problem giving Pn a Gift1."
+    "4. One PDay, User met a Mentor, who helped Pn with the problem giving Pn a Gift1.",
+    "One PDay User met a Mentor who understood, and who gave Pn a Gift1 for courage.",
+    "A Mentor found User crying at a BAdj PlaceB and left Ob a Gift1 and one advice: go."
   ],
   "CP": [
-    "5. User felt stronger to Threshold and took the Transport to find Enemies."
+    "5. User felt stronger to Threshold and took the Transport to find Enemies.",
+    "User felt stronger, decided to Threshold, and took the PDay Transport to find the Enemies.",
+    "With the Gift1 in hand, User decided to Threshold and crossed Capital by Transport."
   ],
   "XP": [
-    "6. Once User arrived at PlaceB, Sx saw Allies kissing a Enemies."
+    "6. Once User arrived at PlaceB, Sx saw Allies kissing a Enemies.",
+    "But once at PlaceB, User saw a Allies kissing the Enemies.",
+    "At the door of the PlaceB, under a WAdj sky, a Allies was kissing the Enemies."
   ],
   "VP": [
-    "7. User got angry, and Sx didn't notice that Enemies was forced to do it."
+    "7. User got angry, and Sx didn't notice that Enemies was forced to do it.",
+    "User got angry and left, without noticing the Enemies had been forced to do it.",
+    "User turned away too fast to see the truth: the Enemies was forced, and hated every second."
   ],
   "EP": [
-    "8. User ran until PlaceC and cried."
+    "8. User ran until PlaceC and cried.",
+    "User ran to the PlaceC and cried until PDay.",
+    "In the loneliest corner of the PlaceC, User cried about Likess, about Job, about everything."
   ],
   "NP": [
-    "9. Sx was devastated but Sx finds a Gift2."
+    "9. Sx was devastated but Sx finds a Gift2.",
+    "Sx was devastated, until Sx found a Gift2 with a note from the Enemies.",
+    "Among old things Sx found a Gift2. It smelled like hope."
   ],
   "PP": [
-    "10. User tried to prove Pn love again."
+    "10. User tried to prove Pn love again.",
+    "User decided to prove Pn love one more time.",
+    "One PDay later, washed and brave, User went to prove Pn love again."
   ],
   "LP": [
-    "11. Sx travelled until Enemies's house and defeat Pn Prob."
+    "11. Sx travelled until Enemies's house and defeats Pn Prob.",
+    "Sx travelled to the Enemies's house and defeated Pn Prob forever.",
+    "In front of everyone, Relatives and the Allies included, User spoke Pn love out loud and defeated Pn Prob."
   ],
   "WP": [
-    "12. Pn accepts and User and Enemies got married. THE END."
+    "12. Pn accepts and User and Enemies got married. THE END.",
+    "The Enemies said yes. They got married in Capital. THE END.",
+    "And so User and the Enemies were married one WAdj morning in Capital. THE END."
   ],
   "QAdj": [
     "comfortable",
@@ -55,7 +79,7 @@
     "At once",
     "Abruptly",
     "In a trice",
-    "Swiftly unexpectedly",
+    "Swiftly, unexpectedly",
     "Without warning",
     "Without notice"
   ],
@@ -95,7 +119,6 @@
     "Humid",
     "Wet",
     "Blusterous",
-    "",
     "Sunny",
     "Cloudy",
     "Stormy",
@@ -105,7 +128,6 @@
     "Muggy",
     "Raw",
     "Misty",
-    "Icey",
     "Balmy",
     "Calm",
     "Clear",
@@ -120,7 +142,8 @@
     "Revolting",
     "Scorching",
     "Arid",
-    "Damp"
+    "Damp",
+    "Icy"
   ],
   "SAdj": [
     "beloved",
@@ -163,12 +186,12 @@
   "Accept": [
     "accepts",
     "gives an affirmative answer",
-    "say yes",
+    "says yes",
     "agrees"
   ],
   "Threshold": [
     "starts the journey",
-    "embraces the hakuna matata lifes",
+    "embraces the hakuna matata life",
     "must overcome Pn fears",
     "crosses the threshold",
     "plans a route",
@@ -238,7 +261,7 @@
   "Destiny": [
     "Sx wants the truth",
     "Sx seeks revenge",
-    "TAdj sx finds Enemies"
+    "TAdj Sx finds Enemies"
   ],
   "QualityE": [
     "stronger",
@@ -257,5 +280,19 @@
     "One Day in Capital",
     "User in Love",
     "Love in Capital"
+  ],
+  "SCENERY": [
+    "Capital sunrise",
+    "Capital street crowd",
+    "Capital rooftops",
+    "garden path",
+    "Capital Transport street",
+    "PlaceB evening",
+    "PlaceB night",
+    "PlaceC empty interior",
+    "window rain city",
+    "Capital morning light",
+    "Capital plaza",
+    "church wedding"
   ]
 }
