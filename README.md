@@ -10,10 +10,17 @@ Originally an A-Frame 0.6 prototype (2017), being rewritten on **Three.js + Vite
 
 ```bash
 npm install
+cp .env.example .env.local   # then fill in the API keys
 npm run dev
 ```
 
-Open http://localhost:5173 in Chrome (speech recognition is Chrome-only).
+Open http://localhost:5173. Voice input works in Chrome, Edge and Safari;
+in other browsers you can type your answers instead.
+
+API keys live in `.env.local` (gitignored) and are injected by the Vite
+proxy routes in [vite.config.js](vite.config.js) — they never reach the
+client bundle. A production deploy must replicate the three `/api/*` routes
+as serverless functions.
 
 ## Structure
 
@@ -39,7 +46,9 @@ legacy/           The original A-Frame code, kept as reference for the migration
       genderize.io), grammar expansion, parallel media fetching with local
       fallbacks (`public/360/`), scene navigation, typed input as a
       voice alternative for browsers without speech recognition
-- [ ] **Phase 3** — renew the NYT key (current one returns 401; Flickr and
-      Freesound still work) and move all keys behind a proxy before deploying
+- [x] **Phase 3** — keys moved to `.env.local` behind the Vite dev proxy
+      (`/api/flickr`, `/api/freesound`, `/api/nyt`); client bundle is key-free.
+      Still pending: a fresh NYT key (the old one returns 401 — free at
+      https://developer.nytimes.com, paste into `.env.local`)
 - [ ] **Phase 4** — port positional audio, in-scene story text and
       forward/back navigation to Three.js

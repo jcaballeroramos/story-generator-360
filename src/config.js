@@ -20,12 +20,9 @@ export const CONFIG = {
   // Network
   FETCH_TIMEOUT_MS: 8000,
 
-  // API keys. Client-side for now (as in the original prototype);
-  // Phase 3 moves them behind a proxy before any public deploy.
-  FLICKR_KEY: 'YOUR_FLICKR_API_KEY',
+  // API keys live in .env.local and are injected by the Vite proxy
+  // (vite.config.js) — the client only knows these relative routes.
   FLICKR_EQUIRECT_GROUP: '44671723@N00', // "Equirectangular" Flickr group
-  FREESOUND_TOKEN: 'YOUR_FREESOUND_API_KEY',
-  NYT_KEY: 'YOUR_NYT_API_KEY',
 
   // Assets
   INTRO_PANORAMA: '/media/equi_start.jpg',

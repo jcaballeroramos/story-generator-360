@@ -16,8 +16,8 @@ async function fetchJSON(url) {
 // --- Flickr: one equirectangular panorama per scene ---
 
 async function searchFlickr(text) {
-  const url = 'https://api.flickr.com/services/rest/' +
-    `?method=flickr.photos.search&api_key=${CONFIG.FLICKR_KEY}` +
+  const url = '/api/flickr' +
+    '?method=flickr.photos.search' +
     `&group_id=${encodeURIComponent(CONFIG.FLICKR_EQUIRECT_GROUP)}` +
     (text ? `&text=${encodeURIComponent(text)}` : '') +
     '&extras=url_k,url_h&per_page=100&format=json&nojsoncallback=1';
@@ -44,11 +44,10 @@ export async function findPanorama(terms) {
 
 export async function findSounds(terms, count = CONFIG.NUM_AUDIO) {
   try {
-    const url = 'https://freesound.org/apiv2/search/text/' +
-      // comma = OR in Freesound queries; a space would AND the terms
+    // comma = OR in Freesound queries; a space would AND the terms
+    const url = '/api/freesound' +
       `?query=${encodeURIComponent(terms.filter(Boolean).join(','))}` +
-      '&filter=duration:[20 TO 90]&fields=id,previews&page_size=50' +
-      `&token=${CONFIG.FREESOUND_TOKEN}`;
+      '&filter=duration:[20 TO 90]&fields=id,previews&page_size=50';
     const data = await fetchJSON(url);
     const results = data.results ?? [];
     if (!results.length) throw new Error('no results');
@@ -65,10 +64,9 @@ export async function findSounds(terms, count = CONFIG.NUM_AUDIO) {
 
 export async function findHeadline(query, year) {
   try {
-    const url = 'https://api.nytimes.com/svc/search/v2/articlesearch.json' +
+    const url = '/api/nyt' +
       `?q=${encodeURIComponent(query)}` +
-      `&begin_date=${year}0101&end_date=${year}1231&type=article` +
-      `&api-key=${CONFIG.NYT_KEY}`;
+      `&begin_date=${year}0101&end_date=${year}1231&type=article`;
     const data = await fetchJSON(url);
     const docs = data.response?.docs ?? [];
     if (!docs.length) return null;
