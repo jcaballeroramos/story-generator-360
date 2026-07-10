@@ -3,6 +3,7 @@ import { PanoramaScene } from './scene.js';
 import { SpeechCapture } from './speech.js';
 import { SceneAudio } from './audio.js';
 import { UI3D } from './ui3d.js';
+import { Narrator } from './narrator.js';
 import { analyze } from './analysis.js';
 import { generateStory } from './story.js';
 
@@ -34,6 +35,8 @@ const ui = {
   nav: document.getElementById('nav'),
   prev: document.getElementById('prev'),
   next: document.getElementById('next'),
+  autoplay: document.getElementById('autoplay'),
+  voice: document.getElementById('voice'),
   counter: document.getElementById('counter'),
   restart: document.getElementById('restart'),
 };
@@ -166,6 +169,60 @@ let scenes = [];
 let storyTitle = '';
 let current = -1; // -1 = title cover
 
+// Narration (browser speech synthesis) + cinematic autoplay
+const narrator = Narrator.isSupported() ? new Narrator() : null;
+let autoplay = false;
+let autoTimer = null;
+
+function scheduleAdvance(delayMs) {
+  clearTimeout(autoTimer);
+  if (!autoplay) return;
+  if (current >= scenes.length - 1) {
+    setAutoplay(false); // the story is over
+    return;
+  }
+  autoTimer = setTimeout(() => navigate(1), delayMs);
+}
+
+if (narrator) {
+  narrator.onDone = () => scheduleAdvance(1500);
+  ui.voice.addEventListener('click', () => {
+    narrator.enabled = !narrator.enabled;
+    ui.voice.textContent = narrator.enabled ? '\u{1F50A}' : '\u{1F507}';
+    if (!narrator.enabled) {
+      narrator.stop();
+      scheduleAdvance(6000); // keep autoplay moving without narration
+    } else if (scenes.length && !ui.nav.classList.contains('hidden')) {
+      narrator.speak(current === -1 ? storyTitle : scenes[current].text);
+    }
+  });
+} else {
+  ui.voice.classList.add('hidden');
+}
+
+function setAutoplay(on) {
+  autoplay = on;
+  ui.autoplay.textContent = on ? '⏸' : '▶';
+  clearTimeout(autoTimer);
+  if (on) {
+    if (narrator?.enabled) {
+      // restart the current scene's narration so the chain begins cleanly
+      narrator.speak(current === -1 ? storyTitle : scenes[current].text);
+    } else {
+      scheduleAdvance(6000);
+    }
+  }
+}
+
+ui.autoplay.addEventListener('click', () => setAutoplay(!autoplay));
+
+// Arrow keys navigate the story
+window.addEventListener('keydown', (event) => {
+  if (event.target.tagName === 'INPUT' || ui.nav.classList.contains('hidden')) return;
+  if (event.key === 'ArrowRight') navigate(1);
+  else if (event.key === 'ArrowLeft') navigate(-1);
+});
+
 function fadeInSubtitle() {
   ui.question.style.animation = 'none';
   void ui.question.offsetHeight;
@@ -187,6 +244,9 @@ function showCover() {
   audio.play(scenes[0].sounds);
   ui3d.setStoryText(storyTitle, 'Your story');
   ui3d.setNav(false, true);
+  clearTimeout(autoTimer);
+  if (narrator?.enabled) narrator.speak(storyTitle);
+  else scheduleAdvance(6000);
 }
 
 async function showScene(index) {
@@ -206,6 +266,9 @@ async function showScene(index) {
   ui.next.disabled = index === scenes.length - 1;
   ui3d.setStoryText(item.text, item.title);
   ui3d.setNav(true, index < scenes.length - 1);
+  clearTimeout(autoTimer);
+  if (narrator?.enabled) narrator.speak(item.text);
+  else scheduleAdvance(6000);
   // warm the browser cache for the next panorama so navigation is instant
   scenes[index + 1]?.ready.then((next) => {
     if (next.image) new Image().src = next.image;
