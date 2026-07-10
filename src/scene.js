@@ -34,6 +34,7 @@ export class PanoramaScene {
     geometry.scale(-1, 1, 1);
     this.skyMaterial = new THREE.MeshBasicMaterial({ transparent: true });
     this.sky = new THREE.Mesh(geometry, this.skyMaterial);
+    this.sky.renderOrder = -1; // always paint the sky first
     this.scene.add(this.sky);
 
     // The camera must be in the scene graph so its children render
@@ -53,6 +54,8 @@ export class PanoramaScene {
   async setPanorama(url) {
     const texture = await this.textureLoader.loadAsync(url);
     texture.colorSpace = THREE.SRGBColorSpace;
+    // sharper panorama at glancing angles (sphere poles, horizon)
+    texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     this.skyMaterial.map?.dispose();
     this.skyMaterial.map = texture;
     this.skyMaterial.opacity = 0;

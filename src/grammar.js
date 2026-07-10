@@ -44,12 +44,14 @@ export class Grammar {
   }
 }
 
-let grammarPromise = null;
+const grammarCache = new Map();
 
-export function loadGrammar(url = '/grammar/grammar1.json') {
-  grammarPromise ??= fetch(url).then((res) => {
-    if (!res.ok) throw new Error(`Grammar load failed: HTTP ${res.status}`);
-    return res.json();
-  });
-  return grammarPromise.then((json) => new Grammar(json));
+export function loadGrammar(url) {
+  if (!grammarCache.has(url)) {
+    grammarCache.set(url, fetch(url).then((res) => {
+      if (!res.ok) throw new Error(`Grammar load failed: HTTP ${res.status}`);
+      return res.json();
+    }));
+  }
+  return grammarCache.get(url).then((json) => new Grammar(json));
 }

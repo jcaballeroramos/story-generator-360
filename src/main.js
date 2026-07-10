@@ -11,6 +11,7 @@ const ui = {
   start: document.getElementById('start'),
   speechWarn: document.getElementById('speech-warn'),
   hud: document.getElementById('hud'),
+  beat: document.getElementById('beat'),
   question: document.getElementById('question'),
   transcript: document.getElementById('transcript'),
   typed: document.getElementById('typed'),
@@ -42,6 +43,24 @@ scene.setPanorama('/media/equi_start.jpg');
 const audio = new SceneAudio(scene.scene, scene.camera);
 const ui3d = new UI3D(scene.scene, scene.camera, scene.renderer.domElement);
 scene.onFrame = (dt) => ui3d.update(dt);
+
+// The 3D text panel and gaze buttons exist for VR, where the DOM HUD is
+// invisible. On desktop the HUD does the job, so the 3D UI stays hidden.
+let inVR = false;
+let storyMode = false;
+
+function syncStoryUI() {
+  ui3d.group.visible = storyMode && inVR;
+}
+
+scene.renderer.xr.addEventListener('sessionstart', () => {
+  inVR = true;
+  syncStoryUI();
+});
+scene.renderer.xr.addEventListener('sessionend', () => {
+  inVR = false;
+  syncStoryUI();
+});
 
 // --- Interview ---
 
@@ -153,13 +172,17 @@ async function showScene(index) {
   ui.counter.textContent = `${index + 1} / ${scenes.length}`;
   await item.ready;
   if (current !== index) return; // user already navigated elsewhere
+  ui.beat.textContent = item.title;
   ui.question.textContent = item.text;
+  // retrigger the subtitle fade-in
+  ui.question.style.animation = 'none';
+  void ui.question.offsetHeight;
+  ui.question.style.animation = '';
   scene.setPanorama(item.image);
   audio.play(item.sounds);
   ui.prev.disabled = index === 0;
   ui.next.disabled = index === scenes.length - 1;
-  ui3d.group.visible = true;
-  ui3d.setStoryText(item.text);
+  ui3d.setStoryText(item.text, item.title);
   ui3d.setNav(index > 0, index < scenes.length - 1);
 }
 
@@ -201,9 +224,16 @@ ui.generate.addEventListener('click', async () => {
   await scenes[0].ready; // keep the progress steps up while the first world loads
   ui.progress.classList.add('hidden');
   ui.nav.classList.remove('hidden');
+  ui.beat.classList.remove('hidden');
+  ui.hud.classList.add('hud--story');
+  storyMode = true;
+  syncStoryUI();
   showScene(0);
 });
 
 ui.prev.addEventListener('click', () => showScene(current - 1));
 ui.next.addEventListener('click', () => showScene(current + 1));
 ui.restart.addEventListener('click', () => location.reload());
+
+// dev console handle
+window.__app = { scene, ui3d, audio, get scenes() { return scenes; } };

@@ -134,6 +134,15 @@ img.top {
   text-align: center;
 }
 
+.hud__beat {
+  font-size: 0.72rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #ffb08f;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+  margin-bottom: 0.5em;
+}
+
 .hud__question {
   font-family: biro, cursive;
   font-size: 1.25rem;
@@ -144,6 +153,34 @@ img.top {
   padding: 0.9em 1.4em;
   margin-bottom: 0.6em;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* Story mode: subtitles over the world instead of a solid card */
+.hud--story .hud__question {
+  font-size: 1.5rem;
+  line-height: 1.6;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.8);
+  padding: 0 1em;
+  animation: riseIn 0.9s ease both;
+}
+
+.hud--story .hud__counter {
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .hud__transcript {

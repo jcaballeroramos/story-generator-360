@@ -5,6 +5,15 @@ export const CONFIG = {
   ACTS: 3, // the 12 beats are split into this many acts (headline per act)
   FUTURE_YEAR: 2050,
   USE_HEADLINES: true, // weave a NYT headline into the first beat of each act
+  // Each grammar is a different story concept (hero's journey / a day in
+  // your capital / your last day on Earth in 2050); one is picked per story
+  GRAMMARS: [
+    '/grammar/grammar1.json',
+    '/grammar/grammar2.json',
+    '/grammar/grammar3.json',
+    
+    
+  ],
 
   // Audio
   NUM_AUDIO: 2, // positional sounds per scene

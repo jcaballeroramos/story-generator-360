@@ -38,10 +38,21 @@ export class UI3D {
 
     // Gaze cursor: small ring fixed at the center of the view that grows
     // while it "fuses" over a button. Parented to the camera.
+    // depthWrite/depthTest off + high renderOrder: the sky sphere is a
+    // transparent object whose center sits on the camera, so it sorts
+    // AFTER the cursor — a depth-writing cursor would punch a hole in it.
     this.cursor = new THREE.Mesh(
       new THREE.RingGeometry(0.006, 0.01, 32),
-      new THREE.MeshBasicMaterial({ color: ORANGE, transparent: true, opacity: 0 }),
+      new THREE.MeshBasicMaterial({
+        color: ORANGE,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+        depthTest: false,
+      }),
     );
+    this.cursor.renderOrder = 999;
+    this.cursor.visible = false;
     this.cursor.position.set(0, 0, -1);
     camera.add(this.cursor);
 
@@ -84,14 +95,20 @@ export class UI3D {
     return button;
   }
 
-  setStoryText(text) {
+  setStoryText(text, title = '') {
     const ctx = this.textCanvas.getContext('2d');
     const { width, height } = this.textCanvas;
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = ORANGE;
-    ctx.globalAlpha = 0.75;
+    ctx.fillStyle = 'rgba(0, 20, 40, 0.72)';
     ctx.fillRect(0, 0, width, height);
-    ctx.globalAlpha = 1;
+    ctx.fillStyle = ORANGE;
+    ctx.fillRect(0, 0, width, 6);
+    if (title) {
+      ctx.fillStyle = '#ffb08f';
+      ctx.font = '22px Helvetica';
+      ctx.textAlign = 'center';
+      ctx.fillText(title.toUpperCase(), width / 2, 44);
+    }
     ctx.fillStyle = '#fff';
     ctx.font = '34px Helvetica';
     ctx.textAlign = 'center';
@@ -111,7 +128,7 @@ export class UI3D {
     }
     lines.push(line);
     const lineHeight = 44;
-    const y0 = height / 2 - ((lines.length - 1) * lineHeight) / 2;
+    const y0 = (height + 40) / 2 - ((lines.length - 1) * lineHeight) / 2;
     lines.forEach((l, i) => ctx.fillText(l, width / 2, y0 + i * lineHeight + 12));
     this.textTexture.needsUpdate = true;
   }
@@ -138,12 +155,11 @@ export class UI3D {
   // Called every frame: gaze-fuse on whatever button is at the view center.
   update(deltaMs) {
     const buttons = this.visibleButtons();
+    this.cursor.visible = buttons.length > 0;
     if (!buttons.length) {
-      this.cursor.material.opacity = 0;
       this.gazeTarget = null;
       return;
     }
-    this.cursor.material.opacity = 0.9;
     this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.camera);
     const hit = this.raycaster.intersectObjects(buttons)[0]?.object ?? null;
 

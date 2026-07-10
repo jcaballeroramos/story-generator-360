@@ -9,21 +9,46 @@ import { findPanorama, findSounds, findHeadline } from './media.js';
 // with one readable async flow. Media loads in parallel per scene; each
 // scene exposes a `ready` promise so navigation can unlock progressively.
 
+const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Cleanup pass over each expanded beat: drop the template's leading beat
+// number, fix a/an agreement, normalize spacing, capitalize sentences.
+function polish(text) {
+  return capitalize(
+    text
+      .replace(/^\d+\.\s*/, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\b([Aa]) ([aeiou])/g, (m, a, v) => `${a}n ${v}`)
+      .replace(/:\s*'/g, ": '")
+      .replace(/([.!?] )([a-z])/g, (m, p, c) => p + c.toUpperCase())
+      .trim(),
+  );
+}
+
 function buildGrammarRules(grammar, profile, selection) {
   const birthYear = new Date().getFullYear() - profile.age;
-  const pronouns = profile.gender === 'male' ? ['he', 'his'] : ['she', 'her'];
+  const [subject, possessive, object] =
+    profile.gender === 'male' ? ['he', 'his', 'him'] : ['she', 'her', 'her'];
+
+  // The user's own adjectives join the curated pool that colors the story
+  if (profile.adjectives.length && grammar.raw('QAdj').length) {
+    grammar.addRule('QAdj', [...grammar.raw('QAdj'), ...profile.adjectives]);
+  }
 
   const rules = {
-    User: profile.name,
+    User: capitalize(profile.name),
     Age: profile.age,
     Y1ear: birthYear,
     Y2ear: birthYear + 25,
-    Y3ear: CONFIG.FUTURE_YEAR,
-    Sx: pronouns[0],
-    Pn: pronouns[1],
+    Y3ear: CONFIG.FUTURE_YEAR - birthYear, // your age in FUTURE_YEAR
+    Sx: subject,
+    Pn: possessive,
+    Ob: object,
     Country: profile.country.name,
     Capital: profile.country.capitalCity,
-    Job: profile.job?.Occupation ?? 'dreamer',
+    // the dataset's occupation names carry qualifiers ("…, Except Special
+    // Education") that read terribly in a story — keep the head only
+    Job: (profile.job?.Occupation ?? 'dreamer').split(',')[0],
     Hates: pick(profile.nouns),
     Likes: pick(profile.nouns),
     ...selection,
@@ -56,7 +81,8 @@ function buildSearchTags(profile, selection) {
 // onStatus receives a step key: 'analyze' | 'news' | 'media'
 export async function generateStory(transcript, onStatus = () => {}) {
   onStatus('analyze');
-  const [profile, grammar] = await Promise.all([analyze(transcript), loadGrammar()]);
+  const grammarUrl = pick(CONFIG.GRAMMARS); // each grammar is a story concept
+  const [profile, grammar] = await Promise.all([analyze(transcript), loadGrammar(grammarUrl)]);
   if (profile.missing.length) return { missing: profile.missing };
 
   // Random ingredients for this story; reused as media search tags
@@ -68,7 +94,7 @@ export async function generateStory(transcript, onStatus = () => {}) {
   // The grammar's STORY rule lists the beat sequence ("UP DP TP … WP") —
   // read it unexpanded, then expand each beat individually
   const beats = grammar.raw('STORY')[0].trim().split(/\s+/);
-  const texts = beats.map((beat) => grammar.expand(beat));
+  const texts = beats.map((beat) => polish(grammar.expand(beat)));
 
   // One headline per act, from meaningful years of the user's life,
   // woven into the act's first beat (legacy fetched these but never used them)
@@ -92,8 +118,15 @@ export async function generateStory(transcript, onStatus = () => {}) {
 
   onStatus('media');
   const tags = buildSearchTags(profile, selection);
+  const beatsPerAct = Math.ceil(texts.length / CONFIG.ACTS);
   const scenes = texts.map((text, i) => {
-    const scene = { text, image: null, sounds: [] };
+    const act = ['I', 'II', 'III', 'IV'][Math.floor(i / beatsPerAct)];
+    const scene = {
+      text,
+      title: `Act ${act} · Scene ${i + 1}`,
+      image: null,
+      sounds: [],
+    };
     scene.ready = Promise.all([findPanorama(tags[i]), findSounds(tags[i])])
       .then(([image, sounds]) => {
         scene.image = image;

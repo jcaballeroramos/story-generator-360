@@ -20,13 +20,13 @@ async function searchFlickr(text) {
     '?method=flickr.photos.search' +
     `&group_id=${encodeURIComponent(CONFIG.FLICKR_EQUIRECT_GROUP)}` +
     (text ? `&text=${encodeURIComponent(text)}` : '') +
-    '&extras=url_k,url_h&per_page=100&format=json&nojsoncallback=1';
+    '&extras=url_k,url_h,url_o&per_page=100&format=json&nojsoncallback=1';
   const data = await fetchJSON(url);
   const photos = data.photos?.photo ?? [];
   if (!photos.length) return null;
   const photo = pick(photos);
-  // 2048px, then 1600px, then the always-available 1024px construction
-  return photo.url_k || photo.url_h ||
+  // biggest first: 2048px, 1600px, original, then the 1024px construction
+  return photo.url_k || photo.url_h || photo.url_o ||
     `https://live.staticflickr.com/${photo.server}/${photo.id}_${photo.secret}_b.jpg`;
 }
 
