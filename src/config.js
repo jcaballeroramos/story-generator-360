@@ -34,6 +34,7 @@ export const CONFIG = {
 
   // Network
   FETCH_TIMEOUT_MS: 8000,
+  STORY_TIMEOUT_MS: 180000, // Claude writing the story can take a while
 
   // API keys live in .env.local and are injected by the Vite proxy
   // (vite.config.js) — the client only knows these relative routes.

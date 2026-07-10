@@ -1,8 +1,15 @@
 import { CONFIG } from './config.js';
 import { analyze } from './analysis.js';
 import { loadGrammar } from './grammar.js';
+import { writeWithClaude } from './llm.js';
 import { STORY_ELEMENTS, pick } from './data/storyElements.js';
 import { findPanorama, findSounds, findHeadline } from './media.js';
+
+const CONCEPTS = {
+  '/grammar/grammar1.json': "a hero's journey — ordinary world, call to adventure, trials, return transformed",
+  '/grammar/grammar2.json': 'a surreal love story unfolding during one single day in the capital of their country',
+  '/grammar/grammar3.json': 'their last day on Earth, set in the year 2050, melancholic but luminous',
+};
 
 // The story pipeline, replacing the legacy callback chain
 // (textanalysis → getGender → addRules → NYT → Flickr → Freesound → scene)
@@ -78,7 +85,31 @@ function buildSearchTags(profile, selection) {
   ];
 }
 
-// onStatus receives a step key: 'analyze' | 'news' | 'media'
+// The original template-grammar storyteller, now the offline fallback.
+function grammarStory(grammar, profile, selection, headlines) {
+  const beats = grammar.raw('STORY')[0].trim().split(/\s+/);
+  const texts = beats.map((beat) => polish(grammar.expand(beat)));
+  const title = grammar.raw('TITLE').length
+    ? polish(grammar.expand('TITLE'))
+    : `The Story of ${capitalize(profile.name)}`;
+
+  // one headline per act, woven into the act's first beat —
+  // past / midway / present phrased differently so the acts feel dated
+  const beatsPerAct = Math.ceil(texts.length / CONFIG.ACTS);
+  const phrasing = [
+    (y, h) => ` That year, the papers said: "${h}".`,
+    (y, h) => ` By ${y}, the papers wrote: "${h}".`,
+    (y, h) => ` And today the papers say: "${h}".`,
+  ];
+  headlines.forEach(({ year, headline }, act) => {
+    if (headline) texts[act * beatsPerAct] += phrasing[act](year, headline);
+  });
+
+  const tags = buildSearchTags(profile, selection);
+  return { title, scenes: texts.map((text, i) => ({ text, tags: tags[i] })) };
+}
+
+// onStatus receives a step key: 'analyze' | 'news' | 'write' | 'media'
 export async function generateStory(transcript, onStatus = () => {}) {
   onStatus('analyze');
   const grammarUrl = pick(CONFIG.GRAMMARS); // each grammar is a story concept
@@ -91,52 +122,48 @@ export async function generateStory(transcript, onStatus = () => {}) {
   );
   const birthYear = buildGrammarRules(grammar, profile, selection);
 
-  // The grammar's STORY rule lists the beat sequence ("UP DP TP … WP") —
-  // read it unexpanded, then expand each beat individually
-  const beats = grammar.raw('STORY')[0].trim().split(/\s+/);
-  const texts = beats.map((beat) => polish(grammar.expand(beat)));
-  const title = grammar.raw('TITLE').length
-    ? polish(grammar.expand('TITLE'))
-    : `The Story of ${capitalize(profile.name)}`;
-
-  // One headline per act, from meaningful years of the user's life,
-  // woven into the act's first beat (legacy fetched these but never used them)
+  // Headlines come first now — they feed both story writers
+  let headlines = [];
   if (CONFIG.USE_HEADLINES) {
     onStatus('news');
     const currentYear = new Date().getFullYear();
     const actYears = [birthYear, Math.min(birthYear + 25, currentYear), currentYear];
-    const headlines = await Promise.all(
+    headlines = await Promise.all(
       actYears.map((year) =>
         findHeadline(profile.country.name, year)
-          .then((h) => h ?? findHeadline(profile.country.region.value, year)),
+          .then((h) => h ?? findHeadline(profile.country.region.value, year))
+          .then((headline) => ({ year, headline })),
       ),
     );
-    const beatsPerAct = Math.ceil(texts.length / CONFIG.ACTS);
-    // past / midway / present — phrased differently so the acts feel dated
-    const phrasing = [
-      (y, h) => ` That year, the papers said: "${h}".`,
-      (y, h) => ` By ${y}, the papers wrote: "${h}".`,
-      (y, h) => ` And today the papers say: "${h}".`,
-    ];
-    headlines.forEach((headline, act) => {
-      if (headline) {
-        texts[act * beatsPerAct] += phrasing[act](actYears[act], headline);
-      }
-    });
   }
 
+  // Claude writes the story; the 2017 grammar engine is the offline fallback
+  onStatus('write');
+  const story = await writeWithClaude({
+    profile,
+    concept: CONCEPTS[grammarUrl],
+    selection,
+    headlines,
+    birthYear,
+  }).catch((err) => {
+    console.warn('Claude writer unavailable, using the grammar engine:', err.message);
+    return grammarStory(grammar, profile, selection, headlines);
+  });
+
   onStatus('media');
-  const tags = buildSearchTags(profile, selection);
-  const beatsPerAct = Math.ceil(texts.length / CONFIG.ACTS);
-  const scenes = texts.map((text, i) => {
+  const beatsPerAct = Math.ceil(story.scenes.length / CONFIG.ACTS);
+  const scenes = story.scenes.map((item, i) => {
     const act = ['I', 'II', 'III', 'IV'][Math.floor(i / beatsPerAct)];
     const scene = {
-      text,
+      text: item.text.replace(/\*+/g, ''), // Claude sometimes emphasizes with markdown
       title: `Act ${act} · Scene ${i + 1}`,
       image: null,
       sounds: [],
     };
-    scene.ready = Promise.all([findPanorama(tags[i]), findSounds(tags[i])])
+    // Claude scenes carry their own visual/sound queries; grammar scenes carry tags
+    const imageTerms = item.imageQuery ? [item.imageQuery] : item.tags;
+    const soundTerms = item.soundQuery ? item.soundQuery.split(/\s+/) : item.tags;
+    scene.ready = Promise.all([findPanorama(imageTerms), findSounds(soundTerms)])
       .then(([image, sounds]) => {
         scene.image = image;
         scene.sounds = sounds;
@@ -145,5 +172,5 @@ export async function generateStory(transcript, onStatus = () => {}) {
     return scene;
   });
 
-  return { profile, title, scenes };
+  return { profile, title: story.title, scenes };
 }

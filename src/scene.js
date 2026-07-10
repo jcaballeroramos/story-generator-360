@@ -22,7 +22,11 @@ export class PanoramaScene {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.xr.enabled = true;
     container.appendChild(this.renderer.domElement);
-    container.appendChild(VRButton.createButton(this.renderer));
+    // Only offer the VR button where an immersive session is actually
+    // possible (phone + cardboard, headset) — no "VR NOT SUPPORTED" noise.
+    navigator.xr?.isSessionSupported('immersive-vr').then((supported) => {
+      if (supported) container.appendChild(VRButton.createButton(this.renderer));
+    }).catch(() => {});
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableZoom = false;
