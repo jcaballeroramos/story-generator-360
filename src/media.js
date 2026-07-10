@@ -20,14 +20,32 @@ async function searchFlickr(text) {
     '?method=flickr.photos.search' +
     `&group_id=${encodeURIComponent(CONFIG.FLICKR_EQUIRECT_GROUP)}` +
     (text ? `&text=${encodeURIComponent(text)}` : '') +
-    '&extras=url_k,url_h,url_o&per_page=100&format=json&nojsoncallback=1';
+    '&extras=url_k,url_h,url_o,o_dims&per_page=150&format=json&nojsoncallback=1';
   const data = await fetchJSON(url);
   const photos = data.photos?.photo ?? [];
   if (!photos.length) return null;
-  const photo = pick(photos);
-  // biggest first: 2048px, 1600px, original, then the 1024px construction
-  return photo.url_k || photo.url_h || photo.url_o ||
-    `https://live.staticflickr.com/${photo.server}/${photo.id}_${photo.secret}_b.jpg`;
+
+  // Rank candidates: a true equirectangular is 2:1 — anything else warps
+  // on the sphere. Prefer the original file when it's big but not huge,
+  // then the 2048/1600px variants; the 1024px construction is a last resort.
+  const candidates = photos.map((p) => {
+    const w = Number(p.o_width) || 0;
+    const h = Number(p.o_height) || 0;
+    const equirect = h > 0 && Math.abs(w / h - 2) < 0.02;
+    const src =
+      (p.url_o && w >= 2048 && w <= 8192 ? p.url_o : null) ||
+      p.url_k || p.url_h ||
+      `https://live.staticflickr.com/${p.server}/${p.id}_${p.secret}_b.jpg`;
+    const sharp = Boolean(p.url_o || p.url_k || p.url_h);
+    return { src, equirect, sharp };
+  });
+  const pools = [
+    candidates.filter((c) => c.equirect && c.sharp),
+    candidates.filter((c) => c.equirect),
+    candidates.filter((c) => c.sharp),
+    candidates,
+  ];
+  return pick(pools.find((pool) => pool.length)).src;
 }
 
 export async function findPanorama(terms) {

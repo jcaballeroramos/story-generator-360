@@ -163,33 +163,62 @@ function resetSteps() {
 // --- Story playback ---
 
 let scenes = [];
-let current = 0;
+let storyTitle = '';
+let current = -1; // -1 = title cover
+
+function fadeInSubtitle() {
+  ui.question.style.animation = 'none';
+  void ui.question.offsetHeight;
+  ui.question.style.animation = '';
+}
+
+// The cover borrows the first scene's world, so the title floats
+// over the story's own opening panorama.
+function showCover() {
+  current = -1;
+  ui.hud.classList.add('hud--cover');
+  ui.beat.textContent = 'A story woven from your words';
+  ui.question.textContent = storyTitle;
+  fadeInSubtitle();
+  ui.counter.textContent = '';
+  ui.prev.disabled = true;
+  ui.next.disabled = false;
+  scene.setPanorama(scenes[0].image);
+  audio.play(scenes[0].sounds);
+  ui3d.setStoryText(storyTitle, 'Your story');
+  ui3d.setNav(false, true);
+}
 
 async function showScene(index) {
   current = index;
   const item = scenes[index];
+  ui.hud.classList.remove('hud--cover');
   ui.question.textContent = '…';
   ui.counter.textContent = `${index + 1} / ${scenes.length}`;
   await item.ready;
   if (current !== index) return; // user already navigated elsewhere
   ui.beat.textContent = item.title;
   ui.question.textContent = item.text;
-  // retrigger the subtitle fade-in
-  ui.question.style.animation = 'none';
-  void ui.question.offsetHeight;
-  ui.question.style.animation = '';
+  fadeInSubtitle();
   scene.setPanorama(item.image);
   audio.play(item.sounds);
-  ui.prev.disabled = index === 0;
+  ui.prev.disabled = false; // scene 0 goes back to the cover
   ui.next.disabled = index === scenes.length - 1;
   ui3d.setStoryText(item.text, item.title);
-  ui3d.setNav(index > 0, index < scenes.length - 1);
+  ui3d.setNav(true, index < scenes.length - 1);
+  // warm the browser cache for the next panorama so navigation is instant
+  scenes[index + 1]?.ready.then((next) => {
+    if (next.image) new Image().src = next.image;
+  });
 }
 
-ui3d.onNavigate = (direction) => {
+function navigate(direction) {
   const target = current + direction;
-  if (scenes[target]) showScene(target);
-};
+  if (target < 0) showCover();
+  else if (scenes[target]) showScene(target);
+}
+
+ui3d.onNavigate = navigate;
 
 ui.generate.addEventListener('click', async () => {
   speech?.stop();
@@ -221,6 +250,7 @@ ui.generate.addEventListener('click', async () => {
   }
 
   scenes = result.scenes;
+  storyTitle = result.title;
   await scenes[0].ready; // keep the progress steps up while the first world loads
   ui.progress.classList.add('hidden');
   ui.nav.classList.remove('hidden');
@@ -228,11 +258,11 @@ ui.generate.addEventListener('click', async () => {
   ui.hud.classList.add('hud--story');
   storyMode = true;
   syncStoryUI();
-  showScene(0);
+  showCover();
 });
 
-ui.prev.addEventListener('click', () => showScene(current - 1));
-ui.next.addEventListener('click', () => showScene(current + 1));
+ui.prev.addEventListener('click', () => navigate(-1));
+ui.next.addEventListener('click', () => navigate(1));
 ui.restart.addEventListener('click', () => location.reload());
 
 // dev console handle

@@ -95,6 +95,9 @@ export async function generateStory(transcript, onStatus = () => {}) {
   // read it unexpanded, then expand each beat individually
   const beats = grammar.raw('STORY')[0].trim().split(/\s+/);
   const texts = beats.map((beat) => polish(grammar.expand(beat)));
+  const title = grammar.raw('TITLE').length
+    ? polish(grammar.expand('TITLE'))
+    : `The Story of ${capitalize(profile.name)}`;
 
   // One headline per act, from meaningful years of the user's life,
   // woven into the act's first beat (legacy fetched these but never used them)
@@ -109,9 +112,15 @@ export async function generateStory(transcript, onStatus = () => {}) {
       ),
     );
     const beatsPerAct = Math.ceil(texts.length / CONFIG.ACTS);
+    // past / midway / present — phrased differently so the acts feel dated
+    const phrasing = [
+      (y, h) => ` That year, the papers said: "${h}".`,
+      (y, h) => ` By ${y}, the papers wrote: "${h}".`,
+      (y, h) => ` And today the papers say: "${h}".`,
+    ];
     headlines.forEach((headline, act) => {
       if (headline) {
-        texts[act * beatsPerAct] += ` The papers of ${actYears[act]} said: "${headline}".`;
+        texts[act * beatsPerAct] += phrasing[act](actYears[act], headline);
       }
     });
   }
@@ -136,5 +145,5 @@ export async function generateStory(transcript, onStatus = () => {}) {
     return scene;
   });
 
-  return { profile, scenes };
+  return { profile, title, scenes };
 }
