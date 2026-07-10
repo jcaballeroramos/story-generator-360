@@ -1,3 +1,9 @@
+/* Handwritten display font from the original design (legacy/main.css) */
+@font-face {
+  font-family: biro;
+  src: url('/font/WaitingfortheSunrise.ttf');
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -20,12 +26,15 @@ canvas {
 }
 
 .button {
+  font-family: Helvetica;
   border: 0;
-  border-radius: 4px;
+  border-radius: 2px;
   background: #e94e1b;
   color: #fff;
-  font-size: 1rem;
-  padding: 0.7em 2em;
+  font-size: 1em;
+  padding: 0.8rem 1.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   cursor: pointer;
 }
 
@@ -60,39 +69,53 @@ canvas {
   bottom: 1.5em !important;
 }
 
-/* Intro overlay */
+/* Intro overlay — faithful to the original main.css */
 .intro {
   position: fixed;
   inset: 0;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f4f2ee;
-  color: #222;
+  background: rgba(0, 50, 100, 0.9);
+  color: #fff;
   text-align: center;
+  font-size: 1em;
+  overflow-y: auto;
 }
 
 .intro__inner {
-  max-width: 34em;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding: 2em;
 }
 
 .intro__icon {
-  width: 90px;
-  margin-bottom: 1.5em;
+  margin-bottom: 1rem;
+}
+
+.intro__icon img {
+  max-width: 100%;
 }
 
 .intro__heading {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin-bottom: 0.8em;
+  font-family: biro, cursive;
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  margin-bottom: 1rem;
 }
 
 .intro__dek {
-  font-size: 0.95rem;
-  color: #666;
-  margin-bottom: 2em;
+  font-family: biro, cursive;
+  font-size: 1.1em;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+img.top {
+  vertical-align: middle;
 }
 
 .intro__warn {
