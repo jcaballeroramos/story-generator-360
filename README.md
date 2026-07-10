@@ -19,14 +19,24 @@ in other browsers you can type your answers instead.
 
 API keys live in `.env.local` (gitignored) and are injected by the Vite
 proxy routes in [vite.config.js](vite.config.js) — they never reach the
-client bundle. A production deploy must replicate the `/api/*` routes
-as serverless functions.
+client bundle.
 
-Stories are written by **Claude** (`/api/story`): with `ANTHROPIC_API_KEY`
-set it uses the Anthropic SDK (claude-opus-4-8, structured outputs);
-without it, the dev server shells out to your logged-in Claude Code CLI.
-If neither is available, the original 2017 grammar engine takes over, so
-the app always works offline.
+Stories are written by the **generative grammar engine** (the heart of
+the piece): three story concepts, three alternative templates per beat,
+and a per-beat `SCENERY` query that keeps each panorama on-scene.
+
+## Deploy (Railway)
+
+[server.js](server.js) is the production server: it serves the built
+`dist/` and replicates the `/api/*` proxy routes reading
+`FLICKR_API_KEY`, `FREESOUND_API_KEY` and `NYT_API_KEY` from environment
+variables. Railway runs `npm run build` then `npm start` and injects
+`PORT`. Local production check:
+
+```bash
+npm run build
+set -a; source .env.local; set +a; npm start
+```
 
 ## Structure
 

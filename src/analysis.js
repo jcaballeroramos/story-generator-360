@@ -78,7 +78,7 @@ export async function analyze(transcript) {
     name?.toLowerCase(),
     ...(country ? country.name.toLowerCase().split(/\s+/) : []),
   ]);
-  const dedupe = (arr) => [...new Set(arr.map((w) => w.toLowerCase()))]
+  const dedupe = (arr) => [...new Set(arr.map((w) => w.toLowerCase().replace(/[^a-z'-]/g, '')))]
     .filter((w) => w.length >= 3 && !exclude.has(w));
 
   const nouns = dedupe(doc.nouns().toSingular().out('array').flatMap((n) => n.split(/\s+/)));
