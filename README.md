@@ -30,7 +30,14 @@ src/
   config.js       All constants and asset lists in one place
   main.js         Bootstrap and UI wiring
   scene.js        Three.js renderer, 360° sky sphere, WebXR button
+  ui3d.js         In-scene story text, nav buttons, gaze cursor (VR-visible)
+  audio.js        Positional audio circle around the viewer
   speech.js       Web Speech API wrapper (event-driven)
+  analysis.js     Transcript analysis (compromise)
+  grammar.js      Story grammar loader/expander
+  story.js        The async story pipeline
+  media.js        Flickr/Freesound/NYT fetchers with local fallbacks
+  data/storyElements.js  Hand-authored story ingredients
   style.css
 public/           Static assets (media/, 360/ fallback panoramas, grammar/, font/, afinn/)
 legacy/           The original A-Frame code, kept as reference for the migration
@@ -50,5 +57,6 @@ legacy/           The original A-Frame code, kept as reference for the migration
       (`/api/flickr`, `/api/freesound`, `/api/nyt`); client bundle is key-free.
       Still pending: a fresh NYT key (the old one returns 401 — free at
       https://developer.nytimes.com, paste into `.env.local`)
-- [ ] **Phase 4** — port positional audio, in-scene story text and
-      forward/back navigation to Three.js
+- [x] **Phase 4** — positional audio circle (THREE.PositionalAudio with
+      stereo fallback), in-scene story text plane and +/− buttons,
+      gaze-fuse navigation (900 ms dwell) plus mouse-click raycast

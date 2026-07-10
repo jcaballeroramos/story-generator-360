@@ -36,8 +36,14 @@ export class PanoramaScene {
     this.sky = new THREE.Mesh(geometry, this.skyMaterial);
     this.scene.add(this.sky);
 
+    // The camera must be in the scene graph so its children render
+    // (gaze cursor, audio listener).
+    this.scene.add(this.camera);
+
     this.textureLoader = new THREE.TextureLoader();
     this.fade = null; // active fade-in, advanced in the render loop
+    this.onFrame = null; // per-frame hook (dt in ms), used by UI3D
+    this.lastTime = 0;
 
     window.addEventListener('resize', () => this.onResize());
     this.renderer.setAnimationLoop((time) => this.render(time));
@@ -55,11 +61,14 @@ export class PanoramaScene {
   }
 
   render(time) {
+    const dt = this.lastTime ? time - this.lastTime : 16;
+    this.lastTime = time;
     if (this.fade) {
       const t = (time - this.fade.start) / this.fade.duration;
       this.skyMaterial.opacity = Math.min(t, 1);
       if (t >= 1) this.fade = null;
     }
+    this.onFrame?.(dt);
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
   }

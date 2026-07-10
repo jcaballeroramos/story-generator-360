@@ -2,6 +2,7 @@ import { QUESTIONS } from './config.js';
 import { PanoramaScene } from './scene.js';
 import { SpeechCapture } from './speech.js';
 import { SceneAudio } from './audio.js';
+import { UI3D } from './ui3d.js';
 import { generateStory } from './story.js';
 
 const ui = {
@@ -23,7 +24,9 @@ const ui = {
 
 const scene = new PanoramaScene();
 scene.setPanorama('/media/equi_start.jpg');
-const audio = new SceneAudio();
+const audio = new SceneAudio(scene.scene, scene.camera);
+const ui3d = new UI3D(scene.scene, scene.camera, scene.renderer.domElement);
+scene.onFrame = (dt) => ui3d.update(dt);
 
 // --- Interview ---
 
@@ -87,17 +90,27 @@ async function showScene(index) {
   const item = scenes[index];
   ui.question.textContent = '…';
   await item.ready;
+  if (current !== index) return; // user already navigated elsewhere
   ui.question.textContent = item.text;
   scene.setPanorama(item.image);
   audio.play(item.sounds);
   ui.prev.disabled = index === 0;
   ui.next.disabled = index === scenes.length - 1;
+  ui3d.group.visible = true;
+  ui3d.setStoryText(item.text);
+  ui3d.setNav(index > 0, index < scenes.length - 1);
 }
+
+ui3d.onNavigate = (direction) => {
+  const target = current + direction;
+  if (scenes[target]) showScene(target);
+};
 
 ui.generate.addEventListener('click', async () => {
   speech?.stop();
   ui.mic.classList.remove('button--recording');
   ui.generate.disabled = true;
+  audio.resume(); // unlock the AudioContext while we have a user gesture
 
   const result = await generateStory(currentTranscript(), (status) => {
     ui.transcript.textContent = status;

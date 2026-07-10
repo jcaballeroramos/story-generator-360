@@ -7,8 +7,14 @@ export const CONFIG = {
   USE_HEADLINES: true, // weave a NYT headline into the first beat of each act
 
   // Audio
-  NUM_AUDIO: 2, // ambient sounds per scene
+  NUM_AUDIO: 2, // positional sounds per scene
   AUDIO_VOLUME: 0.4,
+  AUDIO_RADIUS: 8, // distance of the sound circle from the viewer (legacy r)
+  AUDIO_REF_DISTANCE: 4, // distance at which positional volume starts to drop
+
+  // In-scene UI (VR-visible)
+  UI_DISTANCE: 2.2, // how far in front of the viewer text and buttons sit
+  FUSE_MS: 900, // gaze dwell time to trigger a button (legacy fuseTimeout)
 
   // Visuals
   FADE_SECONDS: 3, // sky/text fade-in duration
