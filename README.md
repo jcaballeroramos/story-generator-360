@@ -34,10 +34,12 @@ legacy/           The original A-Frame code, kept as reference for the migration
 - [x] **Phase 0** — git history, single entry point, assets under `public/`
 - [x] **Phase 1** — Vite + ES modules + Three.js skeleton: intro panorama,
       orbit/VR camera, speech capture into HUD
-- [ ] **Phase 2** — story pipeline as an async flow: text analysis
-      (compromise), grammar expansion, `Promise.all` media fetching with local
-      fallbacks (`public/360/`), scene sequencing
-- [ ] **Phase 3** — API decisions: renew Flickr/Freesound/NYT keys behind a
-      dev proxy, drop genderize, geolocation via voice
+- [x] **Phase 2** — story pipeline as an async flow: text analysis
+      (compromise, including local name-gender inference replacing
+      genderize.io), grammar expansion, parallel media fetching with local
+      fallbacks (`public/360/`), scene navigation, typed input as a
+      voice alternative for browsers without speech recognition
+- [ ] **Phase 3** — renew the NYT key (current one returns 401; Flickr and
+      Freesound still work) and move all keys behind a proxy before deploying
 - [ ] **Phase 4** — port positional audio, in-scene story text and
       forward/back navigation to Three.js

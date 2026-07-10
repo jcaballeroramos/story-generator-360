@@ -17,11 +17,10 @@
       <p class="intro__dek">A hero's journey woven from your own words &mdash;<br>
         built with images, sounds and headlines reused from Flickr, Freesound and The New York Times.<br>
         Works on your computer, phone or cardboard.
-        <a href="https://www.google.com/chrome/" target="_blank"><img src="/media/googleicon.png" class="top" alt="Google Chrome"></a>
       </p>
       <button id="start" class="button">Start</button>
       <p class="intro__warn hidden" id="speech-warn">
-        Your browser does not support speech recognition — try Chrome.
+        Voice input is not supported in this browser — you can type your answers instead.
       </p>
     </div>
   </div>
@@ -29,9 +28,15 @@
   <div class="hud hidden" id="hud">
     <p class="hud__question" id="question"></p>
     <p class="hud__transcript" id="transcript">…</p>
-    <div class="hud__controls">
-      <button id="mic" class="button button--round" title="Hold a conversation">🎤</button>
+    <div class="hud__controls" id="interview">
+      <button id="mic" class="button button--round" title="Speak">🎤</button>
+      <input id="typed" type="text" placeholder="…or type about yourself here" autocomplete="off">
       <button id="generate" class="button" disabled>Generate story</button>
+    </div>
+    <div class="hud__controls hidden" id="nav">
+      <button id="prev" class="button button--round" title="Previous scene">&#8249;</button>
+      <button id="next" class="button button--round" title="Next scene">&#8250;</button>
+      <button id="restart" class="button button--round" title="New story">&#8635;</button>
     </div>
   </div>
 

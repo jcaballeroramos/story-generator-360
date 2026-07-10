@@ -1,0 +1,55 @@
+// Minimal replacement for RiTa v1's RiGrammar, matching how the legacy
+// grammar JSONs are written: rule names are capitalized tokens that get
+// substring-replaced inside templates ("Hatess" = rule Hates + plural "s").
+//
+// Static rules (from the JSON) expand recursively — their alternatives may
+// contain other rule names. Dynamic rules (user data added via addRule) are
+// inserted literally and never re-scanned, so a user called "Testa" can't
+// accidentally trigger the "Test" rule.
+export class Grammar {
+  constructor(staticRules) {
+    this.rules = new Map();
+    for (const [name, alternatives] of Object.entries(staticRules)) {
+      this.rules.set(name, { alternatives, literal: false });
+    }
+    this.pattern = null;
+  }
+
+  addRule(name, value) {
+    const alternatives = Array.isArray(value) ? value : [value];
+    this.rules.set(name, { alternatives: alternatives.map(String), literal: true });
+    this.pattern = null;
+  }
+
+  compile() {
+    const names = [...this.rules.keys()]
+      .sort((a, b) => b.length - a.length)
+      .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    this.pattern = new RegExp(names.join('|'), 'g');
+  }
+
+  // A rule's alternatives as written in the JSON, without expanding them.
+  // Needed for STORY, whose template lists the beat keys ("UP DP … WP").
+  raw(ruleName) {
+    return this.rules.get(ruleName)?.alternatives ?? [];
+  }
+
+  expand(ruleName, depth = 0) {
+    const rule = this.rules.get(ruleName);
+    if (!rule) return ruleName;
+    const template = rule.alternatives[Math.floor(Math.random() * rule.alternatives.length)];
+    if (rule.literal || depth > 10) return template;
+    if (!this.pattern) this.compile();
+    return template.replace(this.pattern, (name) => this.expand(name, depth + 1));
+  }
+}
+
+let grammarPromise = null;
+
+export function loadGrammar(url = '/grammar/grammar1.json') {
+  grammarPromise ??= fetch(url).then((res) => {
+    if (!res.ok) throw new Error(`Grammar load failed: HTTP ${res.status}`);
+    return res.json();
+  });
+  return grammarPromise.then((json) => new Grammar(json));
+}

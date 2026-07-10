@@ -1,0 +1,95 @@
+import nlp from 'compromise';
+
+// Text analysis of the interview transcript. Replaces legacy/textanalysis.js
+// (RiTa POS switch + global counters) and legacy/infocountry_gender.js
+// (genderize.io) — compromise infers likely gender from the name locally.
+
+const NOUN_STOPWORDS = new Set(['name', 'work', 'dont', 'year', 'years', 'country', 'thing', 'things', 'lot']);
+
+let countriesPromise = null;
+
+function loadCountries() {
+  countriesPromise ??= fetch('/grammar/countries.json')
+    .then((res) => res.json())
+    // World Bank format: [meta, entries]; aggregates ("Africa", "High income")
+    // have no capital city and are not real countries.
+    .then(([, entries]) => entries.filter((c) => c.capitalCity));
+  return countriesPromise;
+}
+
+let jobsPromise = null;
+
+function loadJobs() {
+  jobsPromise ??= fetch('/grammar/The-Future-of-Employment.json').then((res) => res.json());
+  return jobsPromise;
+}
+
+// Score-based lookup, as in legacy findelementA: the candidate whose label
+// contains the most (and longest) transcript words wins.
+function bestMatch(words, candidates, getLabel) {
+  let best = null;
+  let bestScore = 0;
+  for (const candidate of candidates) {
+    const label = getLabel(candidate).toLowerCase();
+    let score = 0;
+    for (const word of words) {
+      if (word.length >= 4 && label.includes(word)) score += word.length;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = candidate;
+    }
+  }
+  return best;
+}
+
+export async function analyze(transcript) {
+  const [countries, jobs] = await Promise.all([loadCountries(), loadJobs()]);
+  const doc = nlp(transcript);
+  const words = doc.terms().out('array').map((w) => w.toLowerCase().replace(/[^a-z']/g, ''));
+
+  // Name + likely gender (compromise tags known first names)
+  const people = doc.people();
+  let name = people.text('normal').split(' ')[0] || null;
+  if (!name) {
+    const match = transcript.match(/(?:my name is|i am|i'm) (\w+)/i);
+    name = match ? match[1] : null;
+  }
+  let gender = null;
+  if (name) {
+    const nameDoc = nlp(name);
+    if (nameDoc.has('#FemaleName')) gender = 'female';
+    else if (nameDoc.has('#MaleName')) gender = 'male';
+  }
+  gender ??= Math.random() < 0.5 ? 'female' : 'male';
+
+  // Age: first plausible number ("39" or "thirty-nine")
+  const numbers = doc.numbers().toNumber().out('array')
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n > 0 && n < 120);
+  const age = numbers[0] ?? null;
+
+  const country = bestMatch(words, countries, (c) => c.name);
+  const job = bestMatch(words, jobs, (j) => j.Occupation);
+
+  // Vocabulary for the grammar and the media searches
+  const exclude = new Set([
+    ...NOUN_STOPWORDS,
+    name?.toLowerCase(),
+    ...(country ? country.name.toLowerCase().split(/\s+/) : []),
+  ]);
+  const dedupe = (arr) => [...new Set(arr.map((w) => w.toLowerCase()))]
+    .filter((w) => w.length >= 3 && !exclude.has(w));
+
+  const nouns = dedupe(doc.nouns().toSingular().out('array').flatMap((n) => n.split(/\s+/)));
+  const verbs = dedupe(doc.verbs().toInfinitive().out('array'));
+  const adjectives = dedupe(doc.adjectives().out('array'));
+
+  const missing = [];
+  if (!name) missing.push('Your name is missing.');
+  if (!age) missing.push('Your age is missing.');
+  if (!country) missing.push('Your country is missing.');
+  if (!nouns.length) missing.push('Please tell me something else about yourself.');
+
+  return { name, gender, age, country, job, nouns, verbs, adjectives, missing };
+}

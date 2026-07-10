@@ -1,0 +1,106 @@
+import { CONFIG } from './config.js';
+import { analyze } from './analysis.js';
+import { loadGrammar } from './grammar.js';
+import { STORY_ELEMENTS, pick } from './data/storyElements.js';
+import { findPanorama, findSounds, findHeadline } from './media.js';
+
+// The story pipeline, replacing the legacy callback chain
+// (textanalysis → getGender → addRules → NYT → Flickr → Freesound → scene)
+// with one readable async flow. Media loads in parallel per scene; each
+// scene exposes a `ready` promise so navigation can unlock progressively.
+
+function buildGrammarRules(grammar, profile, selection) {
+  const birthYear = new Date().getFullYear() - profile.age;
+  const pronouns = profile.gender === 'male' ? ['he', 'his'] : ['she', 'her'];
+
+  const rules = {
+    User: profile.name,
+    Age: profile.age,
+    Y1ear: birthYear,
+    Y2ear: birthYear + 25,
+    Y3ear: CONFIG.FUTURE_YEAR,
+    Sx: pronouns[0],
+    Pn: pronouns[1],
+    Country: profile.country.name,
+    Capital: profile.country.capitalCity,
+    Job: profile.job?.Occupation ?? 'dreamer',
+    Hates: pick(profile.nouns),
+    Likes: pick(profile.nouns),
+    ...selection,
+  };
+  for (const [name, value] of Object.entries(rules)) grammar.addRule(name, value);
+  return birthYear;
+}
+
+// One search-tag set per scene, mirroring the legacy wtagA/wtagS order so
+// each panorama and soundscape relates to what that beat talks about.
+function buildSearchTags(profile, selection) {
+  const chunk = Math.ceil(profile.nouns.length / 3) || 1;
+  const nounChunks = [0, 1, 2].map((i) => profile.nouns.slice(i * chunk, (i + 1) * chunk));
+  return [
+    [selection.PlaceA],
+    [selection.Enemies],
+    nounChunks[0],
+    [selection.Gift1, selection.Mentor],
+    [selection.Transport],
+    [selection.Allies],
+    [selection.PlaceC],
+    nounChunks[1],
+    [selection.Gift2],
+    nounChunks[2],
+    [selection.Enemies],
+    [profile.country.name],
+  ];
+}
+
+export async function generateStory(transcript, onStatus = () => {}) {
+  onStatus('Analyzing your words…');
+  const [profile, grammar] = await Promise.all([analyze(transcript), loadGrammar()]);
+  if (profile.missing.length) return { missing: profile.missing };
+
+  // Random ingredients for this story; reused as media search tags
+  const selection = Object.fromEntries(
+    Object.entries(STORY_ELEMENTS).map(([name, options]) => [name, pick(options)]),
+  );
+  const birthYear = buildGrammarRules(grammar, profile, selection);
+
+  // The grammar's STORY rule lists the beat sequence ("UP DP TP … WP") —
+  // read it unexpanded, then expand each beat individually
+  const beats = grammar.raw('STORY')[0].trim().split(/\s+/);
+  const texts = beats.map((beat) => grammar.expand(beat));
+
+  // One headline per act, from meaningful years of the user's life,
+  // woven into the act's first beat (legacy fetched these but never used them)
+  if (CONFIG.USE_HEADLINES) {
+    onStatus('Reading the news of your life…');
+    const currentYear = new Date().getFullYear();
+    const actYears = [birthYear, Math.min(birthYear + 25, currentYear), currentYear];
+    const headlines = await Promise.all(
+      actYears.map((year) =>
+        findHeadline(profile.country.name, year)
+          .then((h) => h ?? findHeadline(profile.country.region.value, year)),
+      ),
+    );
+    const beatsPerAct = Math.ceil(texts.length / CONFIG.ACTS);
+    headlines.forEach((headline, act) => {
+      if (headline) {
+        texts[act * beatsPerAct] += ` The papers of ${actYears[act]} said: "${headline}".`;
+      }
+    });
+  }
+
+  onStatus('Searching 360° worlds and sounds…');
+  const tags = buildSearchTags(profile, selection);
+  const scenes = texts.map((text, i) => {
+    const scene = { text, image: null, sounds: [] };
+    scene.ready = Promise.all([findPanorama(tags[i]), findSounds(tags[i])])
+      .then(([image, sounds]) => {
+        scene.image = image;
+        scene.sounds = sounds;
+        return scene;
+      });
+    return scene;
+  });
+
+  return { profile, scenes };
+}
