@@ -13,7 +13,8 @@ const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // Cleanup pass over each expanded beat: drop the template's leading beat
 // number, fix a/an agreement, normalize spacing, capitalize sentences.
-function polish(text) {
+// (exported for the grammar admin's live preview)
+export function polish(text) {
   return capitalize(
     text
       .replace(/^\d+\.\s*/, '')
@@ -82,15 +83,26 @@ function grammarStory(grammar, profile, selection, headlines) {
   });
 
   // Each grammar carries a SCENERY list: one concrete visual search query
-  // per beat, expanded with the same fixed ingredients as the text — so the
-  // panorama shows the place the scene talks about.
+  // per beat. On top of that, whatever ingredient this beat's final text
+  // actually mentions (place, transport, capital…) leads the search — the
+  // panorama shows the place the scene talks about, not just the act's mood.
   const scenery = grammar.raw('SCENERY');
+  const ingredients = [
+    selection.PlaceA, selection.PlaceB, selection.PlaceC, selection.Transport,
+    profile.country.capitalCity, profile.country.name,
+  ].filter(Boolean).map(String);
   return {
     title,
-    scenes: items.map((item, i) => ({
-      ...item,
-      tags: (scenery[i] ? grammar.expandText(scenery[i]) : profile.country.name).split(/\s+/),
-    })),
+    scenes: items.map((item, i) => {
+      const sceneryWords = (scenery[i] ? grammar.expandText(scenery[i]) : profile.country.name)
+        .split(/\s+/);
+      const spoken = (item.text + item.suffix).toLowerCase();
+      const mentioned = ingredients
+        .filter((word) => spoken.includes(word.toLowerCase()))
+        .slice(0, 2)
+        .flatMap((word) => word.split(/\s+/));
+      return { ...item, tags: [...new Set([...mentioned, ...sceneryWords])] };
+    }),
   };
 }
 
@@ -137,9 +149,16 @@ export async function generateStory(transcript, onStatus = () => {}) {
       title: `Act ${act} · Scene ${i + 1}`,
       image: null,
       sounds: [],
-      // remix: retell this beat (same fixed ingredients → still coherent)
+      // remix: retell this beat (same fixed ingredients → still coherent);
+      // insist on a genuinely different telling
       retell: () => {
-        scene.text = polish(grammar.expand(item.beat)) + item.suffix;
+        for (let attempt = 0; attempt < 4; attempt += 1) {
+          const text = polish(grammar.expand(item.beat)) + item.suffix;
+          if (text !== scene.text || attempt === 3) {
+            scene.text = text;
+            break;
+          }
+        }
         return scene.text;
       },
       // remix: another world for the same words

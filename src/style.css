@@ -36,11 +36,32 @@ canvas {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .button:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+.button svg {
+  width: 1.15em;
+  height: 1.15em;
+  display: block;
 }
 
 .button--round {
@@ -49,6 +70,11 @@ canvas {
   height: 3.2em;
   padding: 0;
   font-size: 1.2rem;
+}
+
+.button--round svg {
+  width: 1.3em;
+  height: 1.3em;
 }
 
 .button--recording {
@@ -129,6 +155,18 @@ img.top {
 .intro__warn {
   margin-top: 1.5em;
   color: #c00;
+}
+
+.intro__foot {
+  margin-top: 2.5em;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.intro__foot a {
+  color: inherit;
 }
 
 /* In-scene HUD — same identity as the intro: deep blue, orange, biro */

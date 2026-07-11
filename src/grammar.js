@@ -13,6 +13,7 @@ export class Grammar {
       this.rules.set(name, { alternatives, literal: false });
     }
     this.pattern = null;
+    this.lastPick = new Map(); // avoid picking the same alternative twice in a row
   }
 
   addRule(name, value) {
@@ -37,7 +38,14 @@ export class Grammar {
   expand(ruleName, depth = 0) {
     const rule = this.rules.get(ruleName);
     if (!rule) return ruleName;
-    const template = rule.alternatives[Math.floor(Math.random() * rule.alternatives.length)];
+    // pick randomly, but never the same alternative twice in a row —
+    // stories stop saying "one night... that night... at night"
+    let index = Math.floor(Math.random() * rule.alternatives.length);
+    if (rule.alternatives.length > 1 && index === this.lastPick.get(ruleName)) {
+      index = (index + 1) % rule.alternatives.length;
+    }
+    this.lastPick.set(ruleName, index);
+    const template = rule.alternatives[index];
     if (rule.literal || depth > 10) return template;
     return this.expandText(template, depth);
   }

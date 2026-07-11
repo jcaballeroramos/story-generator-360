@@ -5,6 +5,7 @@ import { SceneAudio } from './audio.js';
 import { UI3D } from './ui3d.js';
 import { Narrator } from './narrator.js';
 import { GyroControls } from './gyro.js';
+import { ICONS } from './icons.js';
 import { analyze } from './analysis.js';
 import { generateStory } from './story.js';
 
@@ -43,6 +44,16 @@ const ui = {
   counter: document.getElementById('counter'),
   restart: document.getElementById('restart'),
 };
+
+// consistent SVG icon set on every control
+ui.mic.innerHTML = ICONS.mic;
+ui.prev.innerHTML = ICONS.prev;
+ui.next.innerHTML = ICONS.next;
+ui.retell.innerHTML = ICONS.dice;
+ui.rescout.innerHTML = ICONS.globe;
+ui.autoplay.innerHTML = ICONS.play;
+ui.voice.innerHTML = ICONS.volume;
+ui.restart.innerHTML = `${ICONS.restart}<span>New story</span>`;
 
 const scene = new PanoramaScene();
 scene.setPanorama('/media/equi_start.jpg');
@@ -196,7 +207,7 @@ if (narrator) {
   narrator.onDone = () => scheduleAdvance(1500);
   ui.voice.addEventListener('click', () => {
     narrator.enabled = !narrator.enabled;
-    ui.voice.textContent = narrator.enabled ? '\u{1F50A}' : '\u{1F507}';
+    ui.voice.innerHTML = narrator.enabled ? ICONS.volume : ICONS.volumeOff;
     if (!narrator.enabled) {
       narrator.stop();
       scheduleAdvance(6000); // keep autoplay moving without narration
@@ -210,7 +221,7 @@ if (narrator) {
 
 function setAutoplay(on) {
   autoplay = on;
-  ui.autoplay.textContent = on ? '⏸' : '▶';
+  ui.autoplay.innerHTML = on ? ICONS.pause : ICONS.play;
   clearTimeout(autoTimer);
   if (on) {
     if (narrator?.enabled) {

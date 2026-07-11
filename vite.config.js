@@ -24,6 +24,14 @@ function apiProxies(env) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
+    build: {
+      rollupOptions: {
+        input: {
+          main: new URL('./index.html', import.meta.url).pathname,
+          admin: new URL('./admin.html', import.meta.url).pathname,
+        },
+      },
+    },
     server: { proxy: apiProxies(env) },
     preview: { proxy: apiProxies(env) },
   };

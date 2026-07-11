@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grammar Admin — Story Generator</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <style>
+    @font-face {
+      font-family: biro;
+      src: url('/font/WaitingfortheSunrise.ttf');
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: #0d2036;
+      color: #eee;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 1em;
+      flex-wrap: wrap;
+      padding: 1em 1.5em;
+      background: rgba(0, 50, 100, 0.6);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    header h1 { font-family: biro, cursive; font-size: 1.5rem; font-weight: 400; margin-right: auto; }
+
+    select, button, textarea {
+      font: inherit;
+      color: inherit;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+      padding: 0.5em 0.9em;
+    }
+
+    button { cursor: pointer; }
+    button:hover { background: rgba(255, 255, 255, 0.18); }
+    button.primary { background: #e94e1b; border-color: #e94e1b; }
+    select option { color: #222; }
+
+    main {
+      display: grid;
+      grid-template-columns: 220px 1fr 1fr;
+      gap: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      min-height: calc(100vh - 65px);
+    }
+
+    main > * { background: #0d2036; padding: 1.2em; overflow-y: auto; }
+
+    #rules { display: flex; flex-direction: column; gap: 0.3em; }
+
+    #rules button {
+      text-align: left;
+      border: 0;
+      background: none;
+      padding: 0.35em 0.6em;
+      border-radius: 4px;
+      font-size: 0.88rem;
+    }
+
+    #rules button:hover { background: rgba(255, 255, 255, 0.1); }
+    #rules button.selected { background: #e94e1b; }
+    #rules button.beat { color: #ffb08f; }
+    #rules .group { margin: 0.9em 0 0.2em; font-size: 0.7rem; letter-spacing: 0.2em; opacity: 0.5; text-transform: uppercase; }
+
+    #editor h2 { font-size: 1rem; margin-bottom: 0.2em; }
+    #editor p { font-size: 0.78rem; opacity: 0.6; margin-bottom: 0.8em; }
+
+    #alts {
+      width: 100%;
+      min-height: 60vh;
+      resize: vertical;
+      line-height: 1.6;
+      font-size: 0.9rem;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    #preview h2 { font-family: biro, cursive; font-weight: 400; font-size: 1.4rem; margin-bottom: 0.6em; color: #ffb08f; }
+
+    .scene { margin-bottom: 0.9em; }
+    .scene b { color: #ffb08f; font-weight: 600; font-size: 0.75rem; letter-spacing: 0.15em; }
+    .scene p { font-size: 0.92rem; line-height: 1.5; }
+    .scene .q { font-size: 0.75rem; opacity: 0.55; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Grammar Admin</h1>
+    <select id="grammar-select">
+      <option value="grammar1">grammar1 — hero's journey</option>
+      <option value="grammar2">grammar2 — love in the capital</option>
+      <option value="grammar3">grammar3 — last day, 2050</option>
+    </select>
+    <button id="reroll">&#127922; Re-roll preview</button>
+    <button id="download" class="primary">&#8595; Download JSON</button>
+  </header>
+
+  <main>
+    <aside id="rules"></aside>
+    <section id="editor">
+      <h2 id="rule-name">—</h2>
+      <p>One alternative per line. Capitalized tokens are rules; changes preview instantly.
+        To publish: download and replace <code>public/grammar/*.json</code> in the repo, then push.</p>
+      <textarea id="alts" spellcheck="false"></textarea>
+    </section>
+    <section id="preview"></section>
+  </main>
+
+  <script type="module" src="/src/admin.js"></script>
+</body>
+
+</html>
