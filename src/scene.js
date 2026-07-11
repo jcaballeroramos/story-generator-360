@@ -49,6 +49,7 @@ export class PanoramaScene {
     this.textureLoader = new THREE.TextureLoader();
     this.fade = null; // active fade-in, advanced in the render loop
     this.onFrame = null; // per-frame hook (dt in ms), used by UI3D
+    this.gyro = null; // magic-window controls, attached on phones (main.js)
     this.lastTime = 0;
 
     window.addEventListener('resize', () => this.onResize());
@@ -114,7 +115,13 @@ export class PanoramaScene {
       if (t >= 1) this.fade = null;
     }
     this.onFrame?.(dt);
-    this.controls.update();
+    if (this.gyro?.active) {
+      // the sensor owns the camera; orbit controls would fight it
+      this.controls.enabled = false;
+      this.gyro.update();
+    } else {
+      this.controls.update();
+    }
     this.renderer.render(this.scene, this.camera);
   }
 

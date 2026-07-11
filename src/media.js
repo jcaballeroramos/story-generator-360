@@ -28,13 +28,16 @@ async function searchFlickr(text) {
   // Rank candidates: a true equirectangular is 2:1 — anything else warps
   // on the sphere. Prefer the original file when it's big but not huge,
   // then the 2048/1600px variants; the 1024px construction is a last resort.
+  // On small screens the 2048px variant is indistinguishable from the
+  // multi-megabyte original — don't make phones download it.
+  const smallScreen =
+    Math.min(screen.width, screen.height) * (devicePixelRatio || 1) < 1600;
   const candidates = photos.map((p) => {
     const w = Number(p.o_width) || 0;
     const h = Number(p.o_height) || 0;
     const equirect = h > 0 && Math.abs(w / h - 2) < 0.02;
-    const src =
-      (p.url_o && w >= 2048 && w <= 8192 ? p.url_o : null) ||
-      p.url_k || p.url_h ||
+    const original = !smallScreen && p.url_o && w >= 2048 && w <= 8192 ? p.url_o : null;
+    const src = original || p.url_k || p.url_h ||
       `https://live.staticflickr.com/${p.server}/${p.id}_${p.secret}_b.jpg`;
     const sharp = Boolean(p.url_o || p.url_k || p.url_h);
     return { src, equirect, sharp };

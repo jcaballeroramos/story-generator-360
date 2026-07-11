@@ -4,6 +4,7 @@ import { SpeechCapture } from './speech.js';
 import { SceneAudio } from './audio.js';
 import { UI3D } from './ui3d.js';
 import { Narrator } from './narrator.js';
+import { GyroControls } from './gyro.js';
 import { analyze } from './analysis.js';
 import { generateStory } from './story.js';
 
@@ -108,6 +109,11 @@ ui.start.addEventListener('click', () => {
   ui.intro.classList.add('hidden');
   ui.hud.classList.remove('hidden');
   ui.question.textContent = QUESTIONS[0];
+  // magic window on phones — Start is the user gesture iOS needs
+  if (GyroControls.isCandidate() && !scene.gyro) {
+    scene.gyro = new GyroControls(scene.camera, scene.renderer.domElement);
+    scene.gyro.enable();
+  }
 });
 
 if (speech) {

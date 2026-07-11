@@ -60,7 +60,9 @@ npm run dev                  # http://localhost:5173
 ```
 
 Voice input works in Chrome, Edge and Safari; in other browsers you can
-type your introduction instead. The keys are injected **server-side** by
+type your introduction instead. On phones, the view follows the device
+(magic window via the orientation sensor — iOS asks for permission once),
+and panoramas are served at a phone-appropriate resolution. The keys are injected **server-side** by
 the Vite dev proxy ([vite.config.js](vite.config.js)) — they never reach
 the browser. Missing keys degrade gracefully: no NYT key → no headlines;
 no Flickr/Freesound → bundled fallback panoramas and sounds.
