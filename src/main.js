@@ -36,6 +36,8 @@ const ui = {
   nav: document.getElementById('nav'),
   prev: document.getElementById('prev'),
   next: document.getElementById('next'),
+  retell: document.getElementById('retell'),
+  rescout: document.getElementById('rescout'),
   autoplay: document.getElementById('autoplay'),
   voice: document.getElementById('voice'),
   counter: document.getElementById('counter'),
@@ -246,6 +248,8 @@ function showCover() {
   ui.counter.textContent = '';
   ui.prev.disabled = true;
   ui.next.disabled = false;
+  ui.retell.disabled = true; // the cover has no beat to retell
+  ui.rescout.disabled = true;
   scene.setPanorama(scenes[0].image);
   audio.play(scenes[0].sounds);
   ui3d.setStoryText(storyTitle, 'Your story');
@@ -270,6 +274,8 @@ async function showScene(index) {
   audio.play(item.sounds);
   ui.prev.disabled = false; // scene 0 goes back to the cover
   ui.next.disabled = index === scenes.length - 1;
+  ui.retell.disabled = false;
+  ui.rescout.disabled = false;
   ui3d.setStoryText(item.text, item.title);
   ui3d.setNav(true, index < scenes.length - 1);
   clearTimeout(autoTimer);
@@ -343,6 +349,29 @@ ui.generate.addEventListener('click', async () => {
 
 ui.prev.addEventListener('click', () => navigate(-1));
 ui.next.addEventListener('click', () => navigate(1));
+
+// Remix: retell the scene with another template (same story ingredients)
+ui.retell.addEventListener('click', () => {
+  const item = scenes[current];
+  if (!item?.retell) return;
+  ui.question.textContent = item.retell();
+  fadeInSubtitle();
+  ui3d.setStoryText(item.text, item.title);
+  clearTimeout(autoTimer);
+  if (narrator?.enabled) narrator.speak(item.text);
+});
+
+// Remix: another world for the same words
+ui.rescout.addEventListener('click', async () => {
+  const item = scenes[current];
+  if (!item?.rescout) return;
+  ui.rescout.disabled = true;
+  try {
+    scene.setPanorama(await item.rescout());
+  } finally {
+    ui.rescout.disabled = current >= 0 ? false : true;
+  }
+});
 ui.restart.addEventListener('click', () => location.reload());
 
 // dev console handle

@@ -60,21 +60,25 @@ function buildGrammarRules(grammar, profile, selection) {
 // The generative-grammar storyteller — the heart of the piece.
 function grammarStory(grammar, profile, selection, headlines) {
   const beats = grammar.raw('STORY')[0].trim().split(/\s+/);
-  const texts = beats.map((beat) => polish(grammar.expand(beat)));
+  const items = beats.map((beat) => ({
+    beat,
+    text: polish(grammar.expand(beat)),
+    suffix: '', // headline sentence, kept apart so retelling preserves it
+  }));
   const title = grammar.raw('TITLE').length
     ? polish(grammar.expand('TITLE'))
     : `The Story of ${capitalize(profile.name)}`;
 
   // one headline per act, woven into the act's first beat —
   // past / midway / present phrased differently so the acts feel dated
-  const beatsPerAct = Math.ceil(texts.length / CONFIG.ACTS);
+  const beatsPerAct = Math.ceil(items.length / CONFIG.ACTS);
   const phrasing = [
     (y, h) => ` That year, the papers said: "${h}".`,
     (y, h) => ` By ${y}, the papers wrote: "${h}".`,
     (y, h) => ` And today the papers say: "${h}".`,
   ];
   headlines.forEach(({ year, headline }, act) => {
-    if (headline) texts[act * beatsPerAct] += phrasing[act](year, headline);
+    if (headline) items[act * beatsPerAct].suffix = phrasing[act](year, headline);
   });
 
   // Each grammar carries a SCENERY list: one concrete visual search query
@@ -83,8 +87,8 @@ function grammarStory(grammar, profile, selection, headlines) {
   const scenery = grammar.raw('SCENERY');
   return {
     title,
-    scenes: texts.map((text, i) => ({
-      text,
+    scenes: items.map((item, i) => ({
+      ...item,
       tags: (scenery[i] ? grammar.expandText(scenery[i]) : profile.country.name).split(/\s+/),
     })),
   };
@@ -129,10 +133,20 @@ export async function generateStory(transcript, onStatus = () => {}) {
   const scenes = story.scenes.map((item, i) => {
     const act = ['I', 'II', 'III', 'IV'][Math.floor(i / beatsPerAct)];
     const scene = {
-      text: item.text,
+      text: item.text + item.suffix,
       title: `Act ${act} · Scene ${i + 1}`,
       image: null,
       sounds: [],
+      // remix: retell this beat (same fixed ingredients → still coherent)
+      retell: () => {
+        scene.text = polish(grammar.expand(item.beat)) + item.suffix;
+        return scene.text;
+      },
+      // remix: another world for the same words
+      rescout: async () => {
+        scene.image = await findPanorama(item.tags, usedImages);
+        return scene.image;
+      },
     };
     scene.ready = Promise.all([findPanorama(item.tags, usedImages), findSounds(item.tags)])
       .then(([image, sounds]) => {

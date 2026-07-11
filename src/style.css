@@ -111,6 +111,14 @@ canvas {
   font-family: biro, cursive;
   font-size: 1.1em;
   line-height: 1.7;
+  margin-bottom: 1.2rem;
+}
+
+.intro__concepts {
+  font-family: biro, cursive;
+  font-size: 1em;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.75);
   margin-bottom: 2rem;
 }
 
@@ -236,6 +244,7 @@ img.top {
   gap: 0.8em;
   justify-content: center;
   align-items: center;
+  flex-wrap: wrap; /* the story controls are many — let them breathe on phones */
 }
 
 .hud__controls input {
