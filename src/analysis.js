@@ -6,6 +6,14 @@ import nlp from 'compromise';
 
 const NOUN_STOPWORDS = new Set(['name', 'work', 'dont', 'year', 'years', 'country', 'thing', 'things', 'lot']);
 
+// Words that appear in the work clause but aren't the occupation itself —
+// dropped so they don't match "…Workers", "…Operators", etc.
+const JOB_STOPWORDS = new Set([
+  'work', 'works', 'working', 'worked', 'worker', 'workers', 'employed',
+  'employee', 'job', 'area', 'field', 'occupation', 'profession', 'career',
+  'related', 'something', 'currently', 'time', 'full', 'part',
+]);
+
 let countriesPromise = null;
 
 function loadCountries() {
@@ -89,9 +97,21 @@ export async function analyze(transcript) {
   const aliased = words.map((w) => COUNTRY_ALIASES[w]).find(Boolean);
   const country = (aliased && countries.find((c) => c.name === aliased)) ||
     bestMatch(words, countries, (c) => c.name);
-  // "I work as…" — generic work-words would match half the occupation list
-  const jobWords = words.filter((w) => !['work', 'works', 'working', 'worker'].includes(w));
-  const job = bestMatch(jobWords, jobs, (j) => j.Occupation);
+  // Match the occupation against the WORK clause only ("I work as a
+  // filmmaker") — otherwise hobby words leak in ("I love coffee" →
+  // "Counter Attendants … Coffee Shop"). Generic work-words are dropped so
+  // they don't match half the occupation list ("Workers", "Operators"…).
+  const jobClause = transcript.match(
+    /\b(?:work\w*|employ\w*|job|occupation|profession|career)\b[^.?!]*/i,
+  )?.[0] ?? '';
+  const jobWords = jobClause.toLowerCase().split(/[^a-z]+/).filter(
+    (w) => w.length >= 4 && !JOB_STOPWORDS.has(w),
+  );
+  const job = bestMatch(
+    jobWords.length ? jobWords : words.filter((w) => !JOB_STOPWORDS.has(w)),
+    jobs,
+    (j) => j.Occupation,
+  );
 
   // Vocabulary for the grammar and the media searches
   const exclude = new Set([
